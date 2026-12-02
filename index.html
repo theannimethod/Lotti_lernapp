@@ -403,6 +403,46 @@ div.side,div.main,.qb,.rg{display:flex;flex-direction:column;gap:22px;min-width:
 .rq{display:flex;flex-direction:column;gap:16px}
 .sent.sm2{font-size:24px}
 @media (min-width:900px){.v-play .qa:has(.rtext){max-height:calc(100vh - 110px);overflow:auto}}
+
+/* Tagesplan */
+.today .tsub{margin:-6px 0 16px;color:#B9C1DE;font-size:16px;max-width:42ch}
+.plan{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:12px 14px;border:2px solid transparent;box-shadow:var(--shadow)}
+.prow.next{border-color:var(--orange)}
+.prow.done{background:transparent;box-shadow:none;border:2px dashed var(--line)}
+.prow.done .pt b{color:var(--muted)}
+.prow .ti{width:44px;height:44px}
+.pt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pt b{font-size:18px;line-height:1.2}
+.pt span{font-size:14px;color:var(--muted)}
+.pm{flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+.prow .btn.small{min-height:44px;font-size:16px;padding:0 16px;color:#fff}
+.prow .btn.ghost.small{color:var(--ink)}
+.pbtns{display:flex;gap:6px}
+.pok{display:inline-flex;align-items:center;gap:6px;color:var(--good);font-weight:700;font-size:15px}
+.pok .ic{width:18px;height:18px;stroke-width:3}
+.subrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.subrow .subj.main{padding:12px 14px;gap:12px}
+.subrow .subj.main .mono{width:46px;height:46px;border-radius:14px}
+.subrow .subj.main b{font-size:20px}
+.subrow .subj.soon .mono{width:38px;height:38px;border-radius:12px}
+.subrow .subj.soon b{font-size:16px;color:var(--muted)}
+.subrow .subj.soon span{font-size:13px}
+.today .btn{max-width:100%;white-space:normal;text-align:left;line-height:1.25;padding:12px 20px}
+.subrow>*{min-width:0}
+.subrow .subj .go{display:none}
+.subrow .subj.main .si span{white-space:nowrap}
+.subrow .subj.soon div{overflow:hidden}
+.wd.ex i{border-color:#FF6A2B;color:#FF6A2B;font-weight:800}
+@media (min-width:900px){
+  .v-hub>.plan,.v-hub>.subrow{grid-column:2}
+  .v-hub>.today{grid-row:2/5}
+  .v-hub .tr{gap:16px}
+  .v-hub .week{flex:1;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .v-hub .wd i{width:28px;height:28px}
+}
+@media (max-width:620px){.subrow{grid-template-columns:1fr}.pm{display:none}}
 /* Spiel */
 .bar-top{display:flex;align-items:center;gap:14px}
 .quit{width:48px;height:48px;border-radius:12px;background:var(--card);font-size:26px;line-height:1;flex:none}
@@ -899,7 +939,7 @@ function vcheck(w, v) {
   if (g.length >= 4 && all.some(a => a.length >= 4 && lev(a, g) === 1)) return "near";
   return "no";
 }
-let vpage = -1;   // -1 = Seiten für den Vokabeltest
+let vpage = -1;   // -1 = Seiten aus der Unit
 const VTEST = [228,229,230,231];
 const vtestPool = () => VOC.filter(w => VTEST.includes(w[0]));
 
@@ -987,7 +1027,7 @@ function vocabView() {
   const list = vgroupsShown().map(g => '<tr class="vgh"><td colspan="3">' + esc(g.name) + "</td></tr>" + g.words.map(w => { const b = vbox(w); const cls = !b ? "n" : b >= VSURE ? "s" : "l";
     return '<tr><td><span class="vd ' + cls + '"></span></td><td class="ve">' + esc(w[1]) + (w[4] ? "<small>" + esc(w[4]) + "</small>" : "") + "</td><td>" + esc(w[2]) + "</td></tr>"; }).join("")).join("");
   return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Vokabeltrainer</h2></div>'
-    + '<section class="hero"><div><span class="eyebrow">Vokabeltest ' + VTEST_WHEN + '</span><h2>' + head + "</h2><p>" + sub + '</p></div><div class="hbtns">' + btn + '<button class="btn ghostw" data-start="vtest">' + ic("clip") + "Probetest</button></div></section>"
+    + '<section class="hero"><div><span class="eyebrow">Vokabeln für die Arbeit am Montag</span><h2>' + head + "</h2><p>" + sub + '</p></div><div class="hbtns">' + btn + '<button class="btn ghostw" data-start="vctx">' + ic("input") + 'Wörter im Satz</button><button class="btn ghostw" data-start="vtest">' + ic("clip") + "Probetest</button></div></section>"
     + chips
     + '<p class="foot">Sicher ist ein Wort, wenn du es an verschiedenen Tagen in beide Richtungen richtig geschrieben hast: Deutsch nach Englisch und Englisch nach Deutsch. Insgesamt: ' + all.sicher + " von " + all.all + " Wörtern sicher.</p></div>"
     + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lernpäckchen nach Themen</span><h2>' + st.sicher + " von " + st.all + ' Wörtern sicher</h2></div><div class="vleg"><span><span class="vd s"></span>sicher</span><span><span class="vd l"></span>im Lernen</span><span><span class="vd n"></span>neu</span></div></div>'
@@ -1059,34 +1099,154 @@ qs:[
 ["How long did Jake's mum wait in line last year?",["For two hours","All morning","Since Tuesday"],"Absatz 3: waited in line for two hours."]]}
 };
 const qRD = (id, x) => ({t:"rd", rid:id, s:x[0], a:x[1][0], opts:shuffle(x[1]), why:x[2]});
-const backOf = id => ["vok","vtest"].includes(id) ? "vocab" : ["bp","ph","fix"].includes(id) ? "writing" : ["rd1","rd2"].includes(id) ? "reading" : "gram";
-const WPATH = ["bp","ph","fix"], RPATH = ["rd1","rd2"];
+const backOf = id => ["vok","vtest","vctx"].includes(id) ? "vocab" : ["bp","ph","nt","fix"].includes(id) ? "writing" : ["rd1","rd2","rd3"].includes(id) ? "reading" : "gram";
+const WPATH = ["bp","ph","nt","fix"], RPATH = ["rd1","rd2","rd3"];
 const starsOf = list => list.reduce((a, id) => a + (S.stars[id] || 0), 0);
 
 function writingView() {
   const ex2 = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti(MI[id], (S.stars[id] || 0) === 3, "tw2") + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + m.n + " Aufgaben</small></span></button>"; };
   const step = (n, t, d, ph) => '<div class="bps"><span class="sn">' + n + '</span><div><b>' + t + "</b><p>" + d + '</p><p class="bpp">' + ph + "</p></div></div>";
   return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Schreiben</h2></div>'
-    + '<section class="theme"><div class="th"><div><span class="eyebrow">So ist ein Blogpost aufgebaut</span><h2>Vier Teile</h2></div></div>'
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Wie auf der Checkliste</span><h2>Meinungs-Blogpost</h2></div></div>'
     + step(1, "Überschrift", "Kurz und neugierig machend, oft als Frage oder Ausruf.", "Longer breaks? Yes, please!")
     + step(2, "Erster Satz", "Sag sofort deine Meinung.", "In my opinion, ... · I'm sure that ... · I really think ...")
     + step(3, "Argumente", "Überzeuge mit Gründen und Beispielen.", "First of all, ... · Another reason is ... · What's more, ... · For example, ...")
     + step(4, "Letzter Satz", "Ein Schluss, der im Kopf bleibt.", "That's why ... · So let's ...! · Believe me, ...")
+    + '</section><section class="theme"><div class="th"><div><span class="eyebrow">Die zweite Art: aus Notizen</span><h2>Erlebnis-Blogpost</h2></div></div>'
+    + '<p class="foot">So sind WB S. 33, Aufgabe 3 und WB S. 37, E3 aufgebaut. Aus Stichworten erzählst du, was passiert ist und wie du dich gefühlt hast.</p>'
+    + step(1, "Überschrift", "Kurz, neugierig machend, passend zum Thema.", "Beaten by my little cousins!")
+    + step(2, "Einleitung", "Ein bis zwei Sätze: Worum geht es, wo warst du?", "Hi everyone! I\'ve just come back from my trip to Cody.")
+    + step(3, "Was passiert ist", "In der Reihenfolge, im simple past, mit Gefühlen.", "First, ... · Then ... · I was so excited. · I couldn\'t believe it!")
+    + step(4, "Schluss", "Ein bis zwei Sätze, die alles zusammenfassen.", "All in all, ... · It was the best ... ever.")
     + '</section><p class="foot">Aus der Checkliste: WB S. 37, E3.</p></div>'
-    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Üben</span><h2>Aufbau und Wendungen</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(WPATH) / 9 * 100) + '%"></i></div><span>' + starsOf(WPATH) + ' von 9 Sternen</span></div></div>'
+    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Üben</span><h2>Aufbau und Wendungen</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(WPATH) / (WPATH.length * 3) * 100) + '%"></i></div><span>' + starsOf(WPATH) + ' von ' + WPATH.length * 3 + ' Sternen</span></div></div>'
     + WPATH.map(ex2).join("") + "</section>"
     + '<section class="theme"><div class="th"><div><span class="eyebrow">Auf Papier</span><h2>Einen Blogpost schreiben</h2></div></div>'
     + '<p class="foot">Das wichtigste Training für die Arbeit findet auf Papier statt, weil der Schreibteil die meisten Punkte bringt. Nimm dir 30 Minuten und eines dieser Themen:</p>'
-    + '<ul class="wl"><li>Why our school needs longer breaks</li><li>Phones at school: yes or no?</li><li>Thanksgiving or Christmas: which holiday is better?</li><li>Should students have homework at the weekend?</li></ul>'
-    + '<p class="foot"><b>Danach abhaken:</b> Überschrift da? Meinung im ersten Satz? Mindestens drei Argumente mit First of all, Another reason, What\'s more? Ein Beispiel mit For example? Ein starker letzter Satz? Kritik begründet mit because? Jeden Punkt der Aufgabe erledigt?</p></section></div>';
+    + '<ul class="wl"><li>WB S. 37, E3: Nick\'s blog entry, aus seinen Notizen</li><li>WB S. 33, Aufgabe 3: Laura\'s blog entry, aus ihren Notizen</li><li>Why our school needs longer breaks</li><li>Phones at school: yes or no?</li><li>Thanksgiving or Christmas: which holiday is better?</li><li>Should students have homework at the weekend?</li></ul>'
+    + '<p class="foot"><b>Danach abhaken:</b> Überschrift da? Jeden Punkt der Aufgabe erledigt? Bei Meinung: Meinung im ersten Satz, drei Argumente, ein Beispiel, starker Schluss. Bei Erlebnissen: simple past, Gefühle, ein Satz zum Zusammenfassen am Ende.</p></section></div>';
 }
 function readingView() {
   const ex2 = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti("open", (S.stars[id] || 0) === 3, "tg") + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + m.n + " Fragen</small></span></button>"; };
   return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Lesen</h2></div>'
-    + '<section class="hero"><div><span class="eyebrow">Tipp der Lehrerin</span><h2>Erst die Aufgaben lesen, dann den Text.</h2><p>So weißt du, wonach du suchst. Die Antworten stehen meist in der Reihenfolge der Fragen im Text.</p></div></section>'
+    + '<section class="hero"><div><span class="eyebrow">Tipp der Lehrerin</span><h2>Erst die Aufgaben lesen, dann den Text.</h2><p>So weißt du, wonach du suchst. Wie im Workbook wählst du das richtige Satzende. Die richtige Antwort steht fast nie wörtlich im Text, sondern mit anderen Worten.</p></div></section>'
     + '<p class="foot">Aus der Checkliste: WB S. 37, E4 und WB S. 34, Aufgabe 4.</p></div>'
-    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lesetexte</span><h2>Zwei Texte zum Üben</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(RPATH) / 6 * 100) + '%"></i></div><span>' + starsOf(RPATH) + ' von 6 Sternen</span></div></div>'
+    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lesetexte</span><h2>Drei Texte zum Üben</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(RPATH) / (RPATH.length * 3) * 100) + '%"></i></div><span>' + starsOf(RPATH) + ' von ' + RPATH.length * 3 + ' Sternen</span></div></div>'
     + RPATH.map(ex2).join("") + '</section><p class="foot">Die Texte sind für diese App geschrieben, im Stil von Unit 2. Text 2 ist selbst ein Blogpost: Achte beim Lesen auf Überschrift, ersten Satz, Argumente und Schluss.</p></div>';
+}
+
+
+/* ---------- Grammatik: simple past oder present perfect continuous (wie WB S. 25, Aufgabe 8) ---------- */
+const SP = [
+["I ___ my keys yesterday.",["lost","have been losing","was losing"],"yesterday ist ein abgeschlossener Zeitpunkt. Dafür steht simple past."],
+["It ___ since this morning, and the streets are wet.",["has been raining","rained","rains"],"since this morning: Es hat angefangen und dauert noch an. Dafür steht present perfect continuous."],
+["We ___ to Cody last summer.",["went","have been going","go"],"last summer ist vorbei. Dafür steht simple past."],
+["She ___ for the bus for twenty minutes, and it still isn't here.",["has been waiting","waited","waits"],"Sie wartet immer noch. Dauer bis jetzt bedeutet present perfect continuous."],
+["Tom ___ asleep at ten o'clock last night.",["fell","has been falling","falls"],"at ten o'clock last night ist ein Zeitpunkt in der Vergangenheit. fall, fell, fallen."],
+["My brother ___ video games all day. He looks so tired.",["has been playing","played","plays"],"all day bis jetzt, und die Folge ist zu sehen. Dafür steht present perfect continuous."],
+["___ you buy a new phone last week?",["Did","Have","Are"],"last week ist vorbei. Die Frage im simple past bildest du mit did."],
+["I ___ up at 3 am and couldn't sleep again.",["woke","have been waking","wake"],"Ein einzelnes Ereignis in der Nacht, das vorbei ist. wake, woke, woken."],
+["Grandma ___ in the kitchen since 8 o'clock.",["has been cooking","cooked","cooks"],"since 8 o'clock: Sie kocht immer noch. Present perfect continuous."],
+["Mia ___ me a message an hour ago.",["sent","has been sending","sends"],"an hour ago ist ein Signalwort für simple past. send, sent, sent."],
+["Ben ___ to lose his Chicago accent for weeks.",["has been trying","tried","tries"],"for weeks bis heute, er versucht es noch. Present perfect continuous."],
+["In 1890, Wyoming ___ a US state.",["became","has been becoming","becomes"],"Eine Jahreszahl in der Vergangenheit verlangt simple past. become, became, become."],
+["They ___ that book all morning and can't put it down.",["have been reading","read","are reading"],"all morning bis jetzt, sie lesen noch. Present perfect continuous."],
+["Last night the neighbour ___ TV until 2 am.",["watched","has been watching","watches"],"last night ist vorbei. Simple past."],
+["Has your brother ___ Aleena all night?",["been messaging","messaging","messaged"],"Frage im present perfect continuous: has, dann das Subjekt, dann been und die ing-Form. been darf nicht fehlen."],
+["Aleena ___ him lots of messages yesterday.",["sent","send","has been sending"],"yesterday verlangt simple past. Die Form von send heißt sent, nicht send."]
+];
+
+/* ---------- Vokabeln im Satz (wie WB S. 33, Aufgabe 1 und WB S. 36, E1) ---------- */
+const VCTX = [
+["Every year in November, Americans ___ Thanksgiving.",["celebrate","travel","parade"],"to celebrate heißt feiern."],
+["Many families ___ hundreds of miles to be together.",["travel","celebrate","harvest"],"to travel heißt reisen."],
+["The traditional Thanksgiving meal is ___ with pumpkin pie.",["turkey","harvest","heritage"],"turkey heißt Truthahn, Pute."],
+["In 1620, the ___ sailed from England to America.",["Pilgrims","presidents","ranchers"],"Die Pilgrims (Pilgerväter) waren eine Gruppe von Siedlern aus Europa."],
+["On Black Friday, many people go ___ because prices are lower.",["shopping","sightseeing","hunting"],"to go shopping heißt einkaufen gehen."],
+["In New York, thousands of people watch the big Thanksgiving ___.",["parade","harvest","contest"],"parade heißt Umzug, Parade."],
+["After dinner, many Americans watch ___ on TV.",["football","skiing","ranching"],"An Thanksgiving schauen viele Amerikaner Football."],
+["In autumn, people in many countries say thanks for the ___.",["harvest","heritage","despair"],"harvest heißt Ernte."],
+["The first European ___ came to North America by ship.",["settlers","ranchers","buddies"],"settler heißt Siedler, Siedlerin."],
+["Many Native Americans died from ___ that the Europeans brought with them.",["diseases","crimes","prayers"],"disease heißt Krankheit."],
+["The European settlers took away the ___ of many Native American groups.",["land","luggage","headline"],"land heißt Land, also das Gebiet, auf dem jemand lebt."],
+["The ___ forced Native Americans to leave their homes.",["government","community","visitor"],"government heißt Regierung."],
+["Today, some Native Americans live on ___.",["reservations","valleys","sites"],"reservation heißt hier Reservat."],
+["Native Americans are proud of their ___ and want to keep it alive.",["heritage","treatment","violence"],"heritage heißt Erbe, Kulturerbe."],
+["The long journey to the west, which many people did not survive, is called the Trail of ___.",["Tears","Freedom","Hope"],"Trail of Tears heißt Pfad der Tränen."],
+["Many Native American children were sent to ___ schools far away from their families.",["boarding","small-town","original"],"boarding school heißt Internat."],
+["Native Americans were ___ to move west.",["forced","founded","booked"],"to force heißt zwingen. were forced heißt wurden gezwungen."],
+["The Pilgrims and the Wampanoag shared a meal after the first ___ in 1621.",["harvest","contest","debate"],"harvest heißt Ernte. Das Fest nach der Ernte 1621 gilt als das erste Thanksgiving."]
+];
+
+/* ---------- Schreiben: Erlebnis-Blogpost aus Notizen (wie WB S. 33, Aufgabe 3 und WB S. 37, E3) ---------- */
+const NT = [
+["Notiz: went to the rodeo – amazing!",["We went to the rodeo, and it was amazing!","We go to the rodeo, it is amazing.","We have been going to the rodeo amazing."],"Erlebnisse erzählst du im simple past, und aus Stichworten werden ganze Sätze."],
+["Notiz: ate too much turkey",["I ate so much turkey that I felt sick.","I have eaten too much turkey yesterday.","I eat too much turkey."],"Simple past: eat, ate, eaten. Mit felt sick zeigst du, wie es dir ging."],
+["Notiz: cousins better at basketball – can you believe it?!",["My cousins played basketball better than me. Can you believe it?","My cousins are playing better than me.","My cousins has been better than me."],"Simple past für das Erlebnis. Die Frage an die Leser darf bleiben, sie macht den Text lebendig."],
+["Notiz: bought a cowboy hat",["I bought a cowboy hat.","I buyed a cowboy hat.","I have buy a cowboy hat."],"buy ist unregelmäßig: buy, bought, bought."],
+["Notiz: snow on Friday – so cold",["On Friday it snowed, and it was freezing cold.","On Friday it snows and is so cold.","On Friday it has been snowing so cold."],"Ein abgeschlossener Tag in der Vergangenheit: simple past."],
+["Notiz: Grandma's pumpkin pie – yum!",["Grandma made a delicious pumpkin pie.","Grandma has making a pumpkin pie yum.","Grandma make a pumpkin pie."],"Aus yum wird ein Adjektiv wie delicious. make, made, made."],
+["Notiz: need to come back in summer!",["I really need to come back in the summer!","I need come back summer.","I needed to come back in the summer yesterday."],"Ein Wunsch für die Zukunft am Ende fasst den Text gut zusammen."],
+["Welche Überschrift macht am meisten neugierig?",["Beaten by my little cousins!","My blog entry about Friday","Basketball"],"Eine gute Überschrift ist kurz, verrät das Thema und macht neugierig."],
+["Wie zeigst du am besten, wie du dich gefühlt hast?",["I was so nervous before the game.","I was so nervously before the game.","I am feeling nervous before the game yesterday."],"Nach to be steht ein Adjektiv, kein Adverb: nervous, nicht nervously."],
+["Welcher Satz fasst die Reise am Ende am besten zusammen?",["All in all, it was the best Thanksgiving ever.","Then I went to bed.","On Friday we played basketball."],"Der Schluss fasst zusammen, wie die ganze Reise war. All in all leitet das ein."],
+["Welcher Satz passt an den Anfang eines Erlebnis-Blogposts?",["Hi everyone! I've just come back from my Thanksgiving trip to Cody.","Basketball is a sport with two teams.","In conclusion, it was great."],"Am Anfang sagst du, worum es geht, hier um die Reise nach Cody."],
+["Welcher Satz beschreibt ein Gefühl?",["I couldn't believe it when the Bears won!","The game started at 3 pm.","The Bears play in Chicago."],"Gefühle machen einen Erlebnistext lebendig: I couldn't believe it, I was so happy, it was amazing."]
+];
+
+/* ---------- Lesen, dritter Text ---------- */
+RD.rd3 = {title:"Old Faithful and its neighbours", text:[
+"Yellowstone was the first national park in the world. It was founded in 1872, and most of it is located in the northwest of Wyoming. Every year, millions of visitors come to see its stunning landscape.",
+"The park is famous for its geysers and hot springs. The best-known geyser is Old Faithful. It got its name because it erupts so regularly, about every one and a half hours. Visitors often sit on benches and wait until the hot water shoots into the sky.",
+"But you need to watch out. The ground near the hot springs can be very thin, and the water is hot enough to hurt you badly. That's why visitors have to stay on the paths. Rangers also remind people not to get too close to the wildlife. Bison may look peaceful, but they can run faster than humans."],
+qs:[
+["Yellowstone ...",["was the world's first national park.","is the biggest park in the USA.","was founded by Native Americans."],"Absatz 1: the first national park in the world."],
+["Old Faithful got its name because ...",["you can almost always say when it will erupt.","it is the oldest geyser in the world.","a famous man discovered it."],"Absatz 2: it erupts so regularly. Regelmäßig heißt: Man weiß ungefähr, wann es passiert."],
+["While they wait for Old Faithful, many visitors ...",["sit down.","swim in the hot springs.","feed the bison."],"Absatz 2: Visitors often sit on benches and wait."],
+["Visitors must stay on the paths because ...",["the ground and the water can be dangerous.","the rangers want to count them.","the animals live on the paths."],"Absatz 3: The ground can be very thin, and the water is hot enough to hurt you badly."],
+["Bison ...",["are faster than they look.","are only dangerous in winter.","like to be close to people."],"Absatz 3: Bison may look peaceful, but they can run faster than humans."]]};
+// Lesen im Format der Arbeit: richtiges Satzende ankreuzen (WB S. 34, Aufgabe 4 und WB S. 37, E4)
+RD.rd1.qs = [
+["Maya and her family ...",["moved to Cody three years ago.","have always lived in Wyoming.","are going to move to Chicago."],"Absatz 1: living in Cody for three years now. Before that, we lived in Chicago."],
+["Compared to Chicago, Cody ...",["is quieter but has more wild animals.","has more shops and busy streets.","is much warmer in winter."],"Absatz 1: no crowded streets, but a lot of wildlife."],
+["On their horseback ride, Maya and her dad ...",["saw some large wild animals.","got lost near the river.","met visitors from all over the world."],"Absatz 2: We saw two bison and an elk!"],
+["The rodeo in Cody ...",["is popular with tourists from many countries.","only takes place in winter.","is only for people from Wyoming."],"Absatz 2: visitors from all over the world come to watch."],
+["Maya ...",["is happy that she left Chicago.","wants to go back to Chicago.","likes the winter best."],"Absatz 3: Personally, I don't miss Chicago at all."]];
+RD.rd2.qs = [
+["In his blog post, Jake ...",["says right at the beginning what he thinks.","explains how Thanksgiving started.","writes about his school."],"Absatz 1, erster Satz: I really think Thanksgiving is the best holiday."],
+["Jake's aunt and cousins ...",["have been on the road for a few days.","live next door.","are not coming this year."],"Absatz 1: travelling from Texas since Tuesday."],
+["For Jake, the food ...",["is another reason to love Thanksgiving.","is the only bad thing about the holiday.","is cooked by his mum."],"Absatz 2: Another reason is the food."],
+["On Black Friday, Jake ...",["stays at home because the shops are too full.","goes shopping with his mum.","watches football all day."],"Absatz 3: the shops are so full ... That's why I stay at home."],
+["At the end, Jake ...",["tells his readers what to do.","asks his readers a question.","says he will go shopping next year."],"Absatz 3: enjoy the food, enjoy your family and forget the shopping!"]];
+
+/* ---------- Tagesplan für die Arbeit ---------- */
+const EXAM = new Date(2026, 11, 7);
+const AREA = {vocab:{name:"Vocabulary", icon:"cards", cls:"tb"}, gram:{name:"Grammar", icon:"fork", cls:"tv"}, writing:{name:"Writing", icon:"lines", cls:"tw2"}, reading:{name:"Reading", icon:"open", cls:"tg"}};
+function daysLeft() { const t = new Date(); t.setHours(0,0,0,0); return Math.round((EXAM - t) / 864e5); }
+function doneToday(a) { return ((S.pd || {})[dk(new Date())] || []).includes(a); }
+function markDone(a) { if (!S.pd) S.pd = {}; const k = dk(new Date()); S.pd[k] = S.pd[k] || []; if (!S.pd[k].includes(a)) S.pd[k].push(a); save(); }
+function plan() {
+  const last = daysLeft() <= 1 && daysLeft() >= 0;
+  const firstOpen = (list, fb) => list.find(id => (S.stars[id] || 0) < 3) || fb || list.slice().sort((a, b) => (S.stars[a] || 0) - (S.stars[b] || 0))[0];
+  const nm = id => MODES.find(m => m.id === id).name;
+  const out = [];
+  // Vokabeln
+  { const sv = vpage; vpage = -1; const v = vstats(vtestPool()), ng = nextGroup(); vpage = sv;
+    if (last) out.push({a:"vocab", label:"Vokabel-Probetest", sub:"20 Wörter in beide Richtungen, wie im Test", attr:'data-start="vtest"', min:8});
+    else if (v.due) out.push({a:"vocab", label:"Vokabeln wiederholen", sub:v.due + " Wörter sind heute dran", attr:'data-start="vok"', min:6});
+    else if (ng) out.push({a:"vocab", label:"Päckchen: " + ng.name, sub:ng.words.length + " neue Wörter", attr:'data-vgroup="' + ng.i + '"', min:8});
+    else out.push({a:"vocab", label:"Wörter im Satz", sub:"Vokabeln in Sätzen, wie im Workbook", attr:'data-start="vctx"', min:5}); }
+  // Grammatik
+  { const ns = nextStep();
+    if (last) out.push({a:"gram", label:"Grammatik-Test", sub:"Alles gemischt, ohne Hilfe", attr:'data-start="test"', min:8});
+    else out.push({a:"gram", label:ns.attr.indexOf("sheet") > -1 ? "Regeln lesen" : ns.name, sub:"Present perfect continuous", attr:ns.attr, min:5}); }
+  // Schreiben
+  { const id = firstOpen(WPATH, null);
+    if (last || WPATH.every(x => (S.stars[x] || 0) === 3)) out.push({a:"writing", label:"Blogpost auf Papier", sub:"30 Minuten, dann abhaken", attr:'data-view="writing"', min:30, paper:true});
+    else out.push({a:"writing", label:nm(id), sub:"Blogpost: Aufbau und Wendungen", attr:'data-start="' + id + '"', min:5}); }
+  // Lesen
+  { const id = firstOpen(RPATH, null); out.push({a:"reading", label:nm(id), sub:"Erst die Satzanfänge lesen, dann den Text", attr:'data-start="' + id + '"', min:6}); }
+  return out.map(x => Object.assign(x, {done:doneToday(x.a)}));
 }
 
 /* ---------- Grundgerüst ---------- */
@@ -1104,6 +1264,10 @@ const MODES = [
   {id:"test", name:"Grammatik-Test",          desc:"Nur Grammatik, gemischt und ohne Hilfe. Die Auswertung mit allen Fehlern kommt am Ende.", n:16},
   {id:"vok",  name:"Vokabeltrainer",          desc:"Wörter aus Unit 2 Wyoming. Fällige und neue Wörter zuerst.", n:12},
   {id:"vtest",name:"Vokabel-Probetest",       desc:"Wie im echten Test: 10 Wörter Deutsch nach Englisch, 10 Englisch nach Deutsch. Ohne Hilfe, Auswertung am Ende.", n:20},
+  {id:"sp",   name:"Simple past oder continuous?", desc:"Abgeschlossen oder dauert noch an? Wie WB S. 25, Aufgabe 8.", n:10},
+  {id:"vctx", name:"Wörter im Satz",          desc:"Setz das passende Wort ein, wie im Workbook S. 33 und 36.", n:10},
+  {id:"nt",   name:"Aus Notizen wird ein Blog", desc:"Erlebnis-Blogpost: Welcher Satz macht aus der Notiz einen guten Satz?", n:10},
+  {id:"rd3",  name:"Text 3: Old Faithful and its neighbours", desc:"Geysire, heiße Quellen und Bisons im Yellowstone.", n:5},
   {id:"bp",   name:"Blogpost aufbauen",       desc:"Zu welchem der vier Teile gehört der Satz?", n:10},
   {id:"ph",   name:"Die passende Wendung",    desc:"Welche Wendung passt in die Lücke?", n:10},
   {id:"rd1",  name:"Text 1: A new life in Cody", desc:"Ein Mädchen erzählt von ihrem Leben in Wyoming.", n:5},
@@ -1111,7 +1275,7 @@ const MODES = [
   {id:"warm", name:"Indirekte Rede",          desc:"Was jemand gesagt, gefragt oder verlangt hat. Die Zeit rückt einen Schritt zurück.", n:8},
   {id:"fix",  name:"Schreibfehler vermeiden", desc:"Sätze aus deiner letzten E-Mail. Du wählst die richtige Fassung.", n:8}
 ];
-const PATH = ["sf","mc","vf","type","build","write"];
+const PATH = ["sf","mc","sp","vf","type","build","write"];
 const STARMAX = (PATH.length + 1) * 3;
 function nextStep() {
   if (!S.seen) return {attr:'data-view="sheet"', name:"Regeln lesen", desc:"Lies zuerst die Regeln zu Thema 1. Das dauert zwei Minuten, danach geht es ans Üben.", btn:"Regeln öffnen"};
@@ -1158,7 +1322,7 @@ const ic = (n, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0
 IC.sound = '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
 IC.cards = '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/>';
 IC.lines = '<path d="M5 7h14M5 12h14M5 17h9"/>';
-const MI = {bp:"lines", ph:"quote", rd1:"open", rd2:"open", vok:"cards", sf:"clock", mc:"fork", vf:"pencil", type:"input", build:"blocks", write:"lines", test:"clip", warm:"quote", fix:"spell"};
+const MI = {sp:"cal", vctx:"input", nt:"pencil", rd3:"open", bp:"lines", ph:"quote", rd1:"open", rd2:"open", vok:"cards", sf:"clock", mc:"fork", vf:"pencil", type:"input", build:"blocks", write:"lines", test:"clip", warm:"quote", fix:"spell"};
 const QI = {rd:"open", vmc:"cards", vty:"pencil", vtd:"pencil", sf:"clock", mc:"fork", type:"input", build:"blocks", write:"lines"};
 const ti = (icon, done, cls) => '<span class="ti ' + cls + '">' + ic(icon) + (done ? '<span class="badge">' + ic("check") + "</span>" : "") + "</span>";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1202,12 +1366,15 @@ function start(id) {
   else if (id === "fix") qs = sel(FIX, m.n, "fx", qMC);
   else if (id === "bp") qs = sel(BP, m.n, "bp", qMC);
   else if (id === "ph") qs = sel(PH, m.n, "ph", qMC);
-  else if (id === "rd1" || id === "rd2") qs = RD[id].qs.map(x => qRD(id, x));
+  else if (RD[id]) qs = RD[id].qs.map(x => qRD(id, x));
+  else if (id === "sp") qs = sel(SP, m.n, "sp", qMC);
+  else if (id === "vctx") qs = sel(VCTX, m.n, "vc", qMC);
+  else if (id === "nt") qs = sel(NT, m.n, "nt", qMC);
   else if (id === "vok") { R_group = null; qs = vselect(m.n); vgroup = null; }
   else if (id === "vtest") { const ws = shuffle(vpool()).slice(0, m.n), half = Math.ceil(ws.length / 2), wy = w => "Seite " + w[0] + (w[4] ? ". Formen: " + w[4] + "." : ".");
     qs = ws.slice(0, half).map(w => ({t:"vty", w, de:w[2], why:wy(w)})).concat(ws.slice(half).map(w => ({t:"vtd", w, en:w[1], why:wy(w)}))); }
   else if (id === "warm") qs = shuffle([].concat(sel(WMC, 5, "wm", qMC), sel(WTY, 2, "wt", qTY), sel(WBU, 1, "wb", qBU)));
-  else qs = shuffle([].concat(sel(SF,3,"sf",qSF), sel(MC,4,"mc",qMC), sel(TY,3,"ty",qTY), sel(BU,2,"bu",qBU), sel(VF,2,"vf",qTY), sel(WR,2,"wr",qWR)));
+  else qs = shuffle([].concat(sel(SF,3,"sf",qSF), sel(MC,3,"mc",qMC), sel(SP,2,"sp",qMC), sel(TY,3,"ty",qTY), sel(BU,2,"bu",qBU), sel(VF,2,"vf",qTY), sel(WR,2,"wr",qWR)));
   R = {id, name:(id === "vok" && R_group ? R_group.name : m.name), qs, n:qs.filter(q => q.t !== "vin").length, i:0, first:0, streak:0, xp:0, log:[], deferred:id === "test" || id === "vtest", fb:null};
   prep(); view = "play"; render();
 }
@@ -1243,36 +1410,36 @@ function next() {
 function finish() {
   const pct = R.first / R.n;
   R.pct = pct; R.st = pct >= .9 ? 3 : pct >= .7 ? 2 : pct >= .5 ? 1 : 0;
-  S.xp += R.xp; S.stars[R.id] = Math.max(S.stars[R.id] || 0, R.st); save();
+  S.xp += R.xp; S.stars[R.id] = Math.max(S.stars[R.id] || 0, R.st); markDone(backOf(R.id)); save();
   view = "result"; render();
 }
 
 /* ---------- Ansichten ---------- */
 function hub() {
-  const now = new Date(), k = dk(now), secs = (S.secs || {})[k] || 0, played = (S.daily[k] || 0) > 0;
-  const st = streakDays(), ns = engNext();
+  const k = dk(new Date()), played = (S.daily[k] || 0) > 0, st = streakDays(), days = daysLeft();
+  const P = plan(), nDone = P.filter(x => x.done).length, open = P.find(x => !x.done), mins = P.filter(x => !x.done).reduce((a, x) => a + x.min, 0);
   const t = new Date(); t.setHours(0,0,0,0);
-  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
-  const goal = days >= 0 && days <= 14 ? 15 : 10, pct = Math.min(1, secs / (goal * 60)), done = Math.floor(secs / 60), left = Math.ceil((goal * 60 - secs) / 60);
-  const got = PATH.concat("test").reduce((a, id) => a + (S.stars[id] || 0), 0);
-  const all = MODES.reduce((a, m) => a + (S.stars[m.id] || 0), 0);
-  let ri = 0; RANKS.forEach((r, i) => { if (S.xp >= r[0]) ri = i; });
   const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
-  const week = ["Mo","Di","Mi","Do","Fr","Sa","So"].map((n, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const on = S.daily[dk(d)] > 0, td = dk(d) === k;
-    return '<div class="wd' + (on ? " on" : "") + (td ? " td" : "") + '"><i>' + (on ? ic("check") : "") + "</i><span>" + n + "</span></div>"; }).join("");
-  const head = left <= 0 ? "Geschafft für heute. Alles ab jetzt ist Bonus." : secs > 0 ? "Noch " + left + (left === 1 ? " Minute" : " Minuten") + " für heute." : goal + " Minuten heute, dann bist du durch.";
+  const week = ["Mo","Di","Mi","Do","Fr","Sa","So"].map((n, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const on = S.daily[dk(d)] > 0, td = dk(d) === k, ex = dk(d) === dk(EXAM);
+    return '<div class="wd' + (on ? " on" : "") + (td ? " td" : "") + (ex ? " ex" : "") + '"><i>' + (on ? ic("check") : ex ? "!" : "") + "</i><span>" + n + "</span></div>"; }).join("");
+  const exam = days > 1 ? "Noch " + days + " Tage bis zur Englischarbeit." : days === 1 ? "Morgen ist die Englischarbeit." : days === 0 ? "Heute ist die Englischarbeit. Viel Erfolg!" : "Englisch, Unit 2";
+  const head = nDone === P.length ? "Alles für heute geschafft." : nDone ? "Noch " + (P.length - nDone) + (P.length - nDone === 1 ? " Teil" : " Teile") + " für heute." : (days === 1 ? "Heute ist Generalprobe." : "Heute übst du alle vier Teile der Arbeit.");
+  const subl = nDone === P.length ? "Du hast heute alle vier Teile der Arbeit geübt. Alles Weitere ist Bonus." : "Jeder Teil kommt einmal dran, zusammen noch etwa " + mins + " Minuten.";
   const chip = st > 0 ? "<b>" + st + "</b> " + (st === 1 ? "Tag" : "Tage") + " in Folge" + (played ? "" : ", heute noch offen") : "Starte heute deine Serie";
-  const C = 2 * Math.PI * 52;
-  const exam = days > 1 ? "Arbeit am 7. Dezember, noch " + days + " Tage" : days === 1 ? "Arbeit morgen" : days === 0 ? "Arbeit heute" : "Unit 2";
+  const C = 2 * Math.PI * 52, pct = nDone / P.length;
+  const order = ["writing","vocab","reading","gram"];
+  const rows = order.map(a => P.find(x => x.a === a)).map(x => { const A = AREA[x.a];
+    return '<div class="prow' + (x.done ? " done" : "") + (open && open.a === x.a ? " next" : "") + '"><span class="ti ' + A.cls + '">' + ic(A.icon) + (x.done ? '<span class="badge">' + ic("check") + "</span>" : "") + '</span><span class="pt"><small>' + A.name + "</small><b>" + esc(x.label) + "</b><span>" + esc(x.sub) + '</span></span><span class="pm">ca. ' + x.min + " Min.</span>"
+      + (x.done ? '<span class="pok">' + ic("check") + "Erledigt</span>" : x.paper ? '<span class="pbtns"><button class="btn ghost small" ' + x.attr + '>Ansehen</button><button class="btn small" data-paper="1">Geschrieben</button></span>' : '<button class="btn small" ' + x.attr + ">Starten" + ic("right") + "</button>") + "</div>"; }).join("");
   const soon = (mono, name, cls) => '<div class="subj soon"><span class="mono ' + cls + '">' + mono + "</span><div><b>" + name + "</b><span>kommt bald</span></div></div>";
-  return '<header class="bar"><span class="logo">Lottas Lernapp</span><span class="barr"><button class="chip link" data-view="time">' + ic("clock") + '<span>Lernzeit</span></button><span class="chip' + (st > 0 ? " hot" : "") + '">' + ic("flame") + "<span>" + chip + "</span></span>" + "</span></header>"
-    + '<section class="today"><div class="tl"><span class="eyebrow">Hi Lotta</span><h1>' + head + '</h1><button class="btn" ' + ns.attr + ">" + (ns.attr.indexOf("sheet") > -1 ? "Los geht's: Regeln lesen" : "Weiter: " + ns.name) + ic("right") + '</button><span class="hint">Englisch, ' + ns.area + (goal === 15 ? ". Bis zur Arbeit sind es 15 statt 10 Minuten am Tag." : "") + '</span></div>'
-    + '<div class="tr"><div class="ring" role="img" aria-label="' + done + " von " + goal + ' Minuten heute"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rf" stroke-dasharray="' + (pct * C).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 60 60)"/></svg><div><b>' + done + "</b><span>von " + goal + " Min.</span></div></div>"
+  return '<header class="bar"><span class="logo">Lottas Lernapp</span><span class="barr"><button class="chip link" data-view="time">' + ic("clock") + '<span>Lernzeit</span></button><span class="chip' + (st > 0 ? " hot" : "") + '">' + ic("flame") + "<span>" + chip + "</span></span></span></header>"
+    + '<section class="today"><div class="tl"><span class="eyebrow">Hi Lotta. ' + exam + "</span><h1>" + head + '</h1><p class="tsub">' + subl + "</p>"
+    + (open ? '<button class="btn" ' + open.attr + ">Los: " + esc(open.label) + ic("right") + "</button>" : '<button class="btn" data-view="home">Englisch öffnen' + ic("right") + "</button>") + "</div>"
+    + '<div class="tr"><div class="ring" role="img" aria-label="' + nDone + " von " + P.length + ' Teilen erledigt"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rf" stroke-dasharray="' + (pct * C).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 60 60)"/></svg><div><b>' + nDone + "/" + P.length + "</b><span>erledigt</span></div></div>"
     + '<div class="week">' + week + "</div></div></section>"
-    + '<h2 class="sec">Deine Fächer</h2>'
-    + '<button class="subj main" data-view="home"><span class="mono en">' + ic("chat") + '</span><div class="si"><b>Englisch</b><span>Vokabeltest ' + VTEST_WHEN + ", " + exam.charAt(0).toLowerCase() + exam.slice(1) + '</span><div class="bar2"><i style="width:' + Math.round(got / STARMAX * 100) + '%"></i></div><small>Vokabeltrainer und Grammatiktrainer</small></div><span class="go">Öffnen' + ic("right") + '</span></button>'
-    + '<div class="soons">' + soon(ic("math"), "Mathe", "ma") + soon(ic("book"), "Deutsch", "de") + soon(ic("plus"), "Noch ein Fach", "pl") + "</div>"
-    + '<div class="stats"><div class="stat"><span class="sico o">' + ic("trophy") + '</span><b>' + S.xp + "</b><span>Punkte, Rang " + RANKS[ri][1] + '</span></div><div class="stat"><span class="sico b">' + ic("star") + '</span><b>' + all + '<small> / ' + MODES.length * 3 + '</small></b><span>Sterne gesammelt</span></div><div class="stat"><span class="sico g">' + ic("bolt") + '</span><b>' + (S.best || 0) + "</b><span>richtig am Stück, dein Rekord</span></div></div>";
+    + '<h2 class="sec">Dein Plan für heute</h2><div class="plan">' + rows + "</div>"
+    + '<div class="subrow"><button class="subj main" data-view="home"><span class="mono en">' + ic("chat") + '</span><div class="si"><b>Englisch</b><span>Alle Übungen</span></div><span class="go">Öffnen' + ic("right") + "</span></button>"
+    + soon(ic("math"), "Mathe", "ma") + soon(ic("book"), "Deutsch", "de") + "</div>";
 }
 
 function timeView() {
@@ -1287,10 +1454,10 @@ function timeView() {
   const nDays = Object.keys(S.daily).filter(k => S.daily[k] > 0).length;
   const fmt = m => m >= 60 ? Math.floor(m / 60) + " Std. " + (m % 60) + " Min." : m + " Min.";
   const bars = days.map((x, i) => '<div class="bc' + (i === 13 ? " td" : "") + '"><span class="bv">' + (x.min || "") + '</span><i style="height:' + Math.round(x.min / max * 100) + '%"></i><span class="bl">' + WD[x.d.getDay()] + "<br>" + x.d.getDate() + ".</span></div>").join("");
-  const rows = days.filter(x => x.n > 0).reverse().map(x => "<tr><td>" + WD[x.d.getDay()] + ", " + x.d.getDate() + "." + (x.d.getMonth() + 1) + ".</td><td>" + x.min + " Min.</td><td>" + x.n + " Aufgaben</td><td>" + (x.ok === undefined ? "ohne Angabe" : Math.round(x.ok / x.n * 100) + " % richtig") + "</td><td>" + (x.min >= goal ? '<span class="pill ok">Ziel erreicht</span>' : x.k === dk(t) ? '<span class="pill">Tag läuft noch</span>' : '<span class="pill">unter dem Ziel</span>') + "</td></tr>").join("");
+  const rows = days.filter(x => x.n > 0).reverse().map(x => "<tr><td>" + WD[x.d.getDay()] + ", " + x.d.getDate() + "." + (x.d.getMonth() + 1) + ".</td><td>" + x.min + " Min.</td><td>" + x.n + " Aufgaben</td><td>" + (x.ok === undefined ? "ohne Angabe" : Math.round(x.ok / x.n * 100) + " % richtig") + "</td><td>" + ((S.pd || {})[x.k] && S.pd[x.k].length >= 4 ? '<span class="pill ok">Plan geschafft</span>' : '<span class="pill">' + (((S.pd || {})[x.k] || []).length) + " von 4 Teilen</span>") + "</td></tr>").join("");
   return '<div class="bar-top"><button class="quit" data-view="hub" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Lernzeit</h2></div>'
     + '<div class="stats"><div class="stat"><span class="sico k">' + ic("clock") + "</span><b>" + fmt(week) + '</b><span>diese Woche</span></div><div class="stat"><span class="sico o">' + ic("cal") + "</span><b>" + nDays + '</b><span>' + (nDays === 1 ? "Lerntag" : "Lerntage") + ' insgesamt</span></div><div class="stat"><span class="sico g">' + ic("bolt") + "</span><b>" + fmt(total) + "</b><span>insgesamt geübt</span></div></div>"
-    + '<section class="theme"><div class="th"><div><span class="eyebrow">Die letzten 14 Tage</span><h2>Minuten pro Tag</h2></div><span class="foot">Tagesziel zurzeit: ' + goal + ' Minuten</span></div><div class="chart" role="img" aria-label="Minuten pro Tag in den letzten 14 Tagen">' + bars + "</div></section>"
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Die letzten 14 Tage</span><h2>Minuten pro Tag</h2></div><span class="foot">Tagesplan: ein Teil pro Aufgabe der Arbeit</span></div><div class="chart" role="img" aria-label="Minuten pro Tag in den letzten 14 Tagen">' + bars + "</div></section>"
     + '<section class="theme"><div class="th"><div><span class="eyebrow">Im Einzelnen</span><h2>Tage mit Übung</h2></div></div>' + (rows ? '<div class="tw"><table class="tt">' + rows + "</table></div>" : '<p class="foot">Noch keine Übung in den letzten 14 Tagen.</p>') + "</section>"
     + '<p class="foot">Gezählt wird nur die Zeit in den Übungen, höchstens 45 Sekunden pro Aufgabe. Lesen der Regeln und Pausen zählen nicht mit. Die Daten liegen nur auf diesem Gerät.</p>'
     + (resetAsk ? '<section class="theme side"><div class="th"><div><span class="eyebrow">Zurücksetzen</span><h2>Wirklich alles löschen?</h2></div></div><p class="foot">Sterne, sichere Sätze, Punkte, Lernzeit und Serie auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn danger" data-reset="yes">Ja, alles löschen</button><button class="btn ghost" data-reset="no">Abbrechen</button></div></section>'
@@ -1299,12 +1466,10 @@ function timeView() {
 
 const VTEST_WHEN = "nächste Woche";
 function engNext() {
-  const v = vstats(vtestPool()), done = (S.vday || {})[dk(new Date())] || 0;
-  const sv = vpage; vpage = -1; const ng = nextGroup(); vpage = sv;
-  if (v.due && done < 24) return {attr:'data-start="vok"', name:"Vokabeln wiederholen", desc:v.due + " Wörter sind heute fällig. Der Vokabeltest kommt zuerst, darum starten wir hier.", btn:"Starten", area:"Vokabeln"};
-  if (ng && done < 24) return {attr:'data-vgroup="' + ng.i + '"', name:"Päckchen: " + ng.name, desc:ng.words.length + " neue Wörter für den Vokabeltest. Du siehst immer vier an und wirst gleich danach abgefragt.", btn:"Starten", area:"Vokabeln"};
+  const o = plan().find(x => !x.done);
+  if (o) return {attr:o.attr, name:o.label, desc:o.sub + ". Das ist der nächste offene Teil aus deinem Plan für heute.", btn:o.paper ? "Ansehen" : "Starten", area:AREA[o.a].name};
   const ns = nextStep();
-  return Object.assign({}, ns, {area:"Grammatik", desc:(done ? "Vokabeln für heute erledigt. " : "") + ns.desc});
+  return Object.assign({}, ns, {area:"Grammar", desc:"Dein Plan für heute ist geschafft. " + ns.desc});
 }
 function home() {
   const t = new Date(); t.setHours(0,0,0,0);
@@ -1314,9 +1479,9 @@ function home() {
   return '<header class="top"><div><button class="back" data-view="hub">' + ic("left") + 'Start</button><h1>Englisch</h1><p>Test 2 am 7. Dezember' + (days > 0 ? ", noch " + days + (days === 1 ? " Tag" : " Tage") : "") + ". Vier Teile, wie auf der Checkliste.</p></div></header>"
     + '<section class="hero"><div><span class="eyebrow">Als Nächstes: ' + en.area + "</span><h2>" + en.name + "</h2><p>" + en.desc + '</p></div><button class="btn" ' + en.attr + ">" + en.btn + ic("right") + "</button></section>"
     + '<div class="tcards four">'
-    + card(1, "writing", "lines", "tw2", "Writing", "Blogpost: Aufbau, Wendungen, Schreibfehler.", starsOf(WPATH), 9, starsOf(WPATH) + " von 9 Sternen")
+    + card(1, "writing", "lines", "tw2", "Writing", "Blogpost mit Meinung oder mit Erlebnissen.", starsOf(WPATH), WPATH.length * 3, starsOf(WPATH) + " von " + WPATH.length * 3 + " Sternen")
     + card(2, "vocab", "cards", "tb", "Vocabulary", v.due ? v.due + " Wörter heute fällig." : v.neu ? v.neu + " Wörter noch neu." : "Für heute alles wiederholt.", v.sicher, v.all, v.sicher + " von " + v.all + " Wörtern sicher")
-    + card(3, "reading", "open", "tg", "Reading", "Zwei Texte mit Fragen, erst die Fragen lesen.", starsOf(RPATH), 6, starsOf(RPATH) + " von 6 Sternen")
+    + card(3, "reading", "open", "tg", "Reading", "Drei Texte. Richtiges Satzende wählen, wie in der Arbeit.", starsOf(RPATH), RPATH.length * 3, starsOf(RPATH) + " von " + RPATH.length * 3 + " Sternen")
     + card(4, "gram", "fork", "tv", "Grammar", "Present perfect continuous, since und for.", got, STARMAX, got + " von " + STARMAX + " Sternen")
     + "</div>";
 }
@@ -1359,6 +1524,7 @@ function sheet() {
     + '<div class="two-col"><div class="rule"><h3>since</h3><p>Zeitpunkt. Wann hat es angefangen?</p><p class="ex">since Monday, since 2021, since six o\'clock, since we took off</p></div>'
     + '<div class="rule"><h3>for</h3><p>Zeitraum. Wie lange dauert es schon?</p><p class="ex">for two hours, for the past two hours, for ages, for a while</p><p>all day, all morning und all week stehen ohne for.</p></div></div>'
     + '<div class="rule"><h3>So schreibst du die ing-Form</h3><p>Ein stummes e fällt weg.</p><p class="ex">take, taking. become, becoming. prepare, preparing.</p><p>Das y bleibt stehen.</p><p class="ex">stay, staying. cry, crying.</p><p>Nach kurzem Vokal wird der letzte Konsonant verdoppelt.</p><p class="ex">sit, sitting. swim, swimming. shop, shopping.</p></div>'
+    + '<div class="rule"><h3>Simple past oder present perfect continuous?</h3><p>Simple past: Es ist vorbei, oft mit yesterday, last night, ago, in 2019.</p><p class="ex">I woke up at 3 am. Mia sent me a message an hour ago.</p><p>Present perfect continuous: Es hat angefangen und läuft noch, oft mit since, for, all day.</p><p class="ex">I have been lying awake since then. It has been raining for hours.</p></div>'
     + '<div class="rule trap"><h3>Die deutsche Falle</h3><p>Deutsch sagt: Ich warte seit zwei Stunden. Englisch nimmt dafür nie die Gegenwart.</p><p><s>I am waiting since two hours.</s></p><p class="ex">I have been waiting for two hours.</p></div>'
     + '<button class="btn" data-start="' + (nextStep().id || "sf") + '">Jetzt üben</button></div>';
 }
@@ -1447,6 +1613,7 @@ app.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (d.vpage !== undefined) { vpage = +d.vpage; return render(); }
+  if (d.paper) { markDone("writing"); return render(); }
   if (d.vgroup !== undefined) { const gi = +d.vgroup; R_group = null; const qs0 = (vgroup = gi, vselect(12)); vgroup = null; const m = MODES.find(x => x.id === "vok");
     R = {id:"vok", name:VGROUPS[gi].name, qs:qs0, n:qs0.filter(q => q.t !== "vin").length, i:0, first:0, streak:0, xp:0, log:[], deferred:false, fb:null}; prep(); view = "play"; window.scrollTo(0, 0); return render(); }
   if (d.start) return start(d.start);
