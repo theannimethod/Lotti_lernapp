@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernapp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF1F8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<title>Lottas Lernapp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: eine Spalte, tabletbreit, Spielfeld in der Mitte, Rückmeldung direkt unter der Aufgabe */
+  color-scheme: light;
+  --bg:#EEF1F8;
+  --card:#FFFFFF;
+  --ink:#141B34;
+  --muted:#5B6482;
+  --line:#D5DBEA;
+  --blue:#2743E8;
+  --blue-soft:#E3E8FF;
+  --orange:#FF6A2B;
+  --good:#12855A;
+  --good-soft:#DDF4E9;
+  --bad:#C92A44;
+  --bad-soft:#FBE1E5;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+#app{max-width:860px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+
+/* Start */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top h1{font-size:40px;font-weight:800}
+.top p{margin:6px 0 0;color:var(--muted)}
+.count{background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;display:flex;align-items:baseline;gap:8px}
+.count b{font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums;color:#FFB48F}
+.count span{font-size:15px}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.topic{border-radius:12px;padding:12px 14px;border:2px dashed var(--line);color:var(--muted);font-size:15px;min-width:0}
+.topic b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.topic.on{border:2px solid var(--blue);background:var(--blue-soft);color:var(--ink)}
+.topic.on b{color:var(--blue)}
+.xp{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:12px 16px}
+.xp .rank{font-family:var(--display);font-weight:800;font-size:20px}
+.xp .bar{flex:1;height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.xp .bar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.xp .pts{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px;white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.mode{background:var(--card);border-radius:18px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:132px;border:2px solid transparent;transition:transform .12s,border-color .12s}
+.mode:hover{border-color:var(--blue)}
+.mode:active{transform:scale(.98)}
+.mode h3{font-size:24px;font-weight:800}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+.mode .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.mode .go{font-weight:700;color:var(--blue)}
+.mode.sheet{background:var(--ink);color:#fff}
+.mode.sheet p{color:#B9C1DE}
+.mode.sheet .go{color:#FFB48F}
+.mode.test{grid-column:1/-1;background:var(--blue);color:#fff;min-height:0}
+.mode.test p{color:#D5DCFF}
+.mode.test .go{color:#fff}
+.mode.warm{grid-column:1/-1;min-height:0;background:transparent;border:2px dashed var(--line)}
+.stars{letter-spacing:3px;font-size:22px;color:var(--line)}
+.stars .f{color:var(--orange)}
+.mode.test .stars{color:#6F84F5}
+.mode.test .stars .f{color:#FFD0B8}
+
+
+/* Startseite: geführter Ablauf */
+.eyebrow{display:block;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.hero{background:var(--blue);color:#fff;border-radius:22px;padding:24px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero>div{flex:1;min-width:240px}
+.hero .eyebrow{color:#C9D2FF}
+.hero h2{font-size:32px;font-weight:800}
+.hero p{margin:8px 0 0;color:#DCE2FF;max-width:52ch}
+.hero .btn{background:#fff;color:var(--blue);min-width:180px}
+.theme{background:var(--card);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.theme.side{background:transparent;border:2px dashed var(--line)}
+.th{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.th h2{font-size:26px;font-weight:800;max-width:22ch}
+.tp{display:flex;flex-direction:column;gap:6px;min-width:170px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tp .bar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.tp .bar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.step{display:flex;gap:14px;align-items:center;margin-top:16px;padding-top:16px;border-top:2px solid var(--bg)}
+.step .sn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:20px;display:grid;place-items:center}
+.step h3{font-size:22px;font-weight:800}
+.step p{margin:2px 0 0;color:var(--muted);font-size:16px}
+.ex{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:72px;transition:border-color .12s,transform .12s}
+.ex:hover{border-color:var(--blue)}
+.ex:active{transform:scale(.99)}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff}
+.dot.on{background:var(--good);border-color:var(--good)}
+.et{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.et b{font-size:20px}
+.et span{color:var(--muted);font-size:16px}
+.em{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.em small{color:var(--muted);font-size:14px;white-space:nowrap}
+.foot{margin:0;color:var(--muted);font-size:15px}
+.topics{margin-bottom:-8px}
+@media (max-width:620px){.ex{flex-wrap:wrap}.em{flex-direction:row;align-items:center;gap:10px;margin-left:42px}.hero h2{font-size:26px}}
+
+/* Start: Zuhause der App */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:-.02em}
+.logo i{font-style:normal;color:var(--orange)}
+.chip{background:var(--card);border-radius:99px;padding:8px 16px;font-size:15px;color:var(--muted)}
+.chip b{font-family:var(--display);font-size:18px;color:var(--ink)}
+.chip.hot{background:#FFE4D6;color:#8A3410}
+.chip.hot b{color:#C8440B}
+.today{background:var(--ink);color:#fff;border-radius:26px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:22px 24px;align-items:center}
+.today .eyebrow{color:#FFB48F}
+.today h1{font-size:38px;font-weight:800;max-width:14ch;margin-bottom:20px}
+.today .btn{background:var(--orange);color:#fff}
+.today .hint{display:block;margin-top:10px;font-size:14px;color:#9AA4C8}
+.ring{position:relative;width:160px;height:160px}
+.ring svg{width:100%;height:100%}
+.ring circle{fill:none;stroke-width:11}
+.ring .rt{stroke:#2A3359}
+.ring .rf{stroke:var(--orange);stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-family:var(--display);font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.ring span{font-size:13px;color:#B9C1DE}
+.week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;border-top:1px solid #2A3359;padding-top:18px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#9AA4C8}
+.wd i{font-style:normal;width:34px;height:34px;border-radius:50%;border:2px solid #2A3359;display:grid;place-items:center;font-weight:700;color:var(--ink);font-size:16px}
+.wd.on i{background:#FFB48F;border-color:#FFB48F}
+.wd.td i{border-color:#fff}
+.wd.td span{color:#fff;font-weight:700}
+.sec{font-size:22px;font-weight:800;margin-top:6px}
+.subj{display:flex;gap:16px;align-items:center;text-align:left;background:var(--card);border-radius:20px;padding:18px;border:2px solid transparent}
+.subj.main{width:100%;transition:border-color .12s,transform .12s}
+.subj.main:hover{border-color:var(--blue)}
+.subj.main:active{transform:scale(.99)}
+.mono{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px;color:#fff}
+.subj .mono{font-size:26px;color:#fff}
+.mono.en{background:var(--blue)}
+.subj .mono.ma{background:#CFEDE6;color:#0E6F68}
+.subj .mono.de{background:#F6DDE6;color:#9C2F5B}
+.subj .mono.pl{background:var(--bg);color:var(--muted)}
+.si{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.subj b{font-family:var(--display);font-size:24px;font-weight:800}
+.subj span{color:var(--muted);font-size:16px}
+.subj small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bar2{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar2 i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.subj .go{flex:none;background:var(--blue);color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;font-size:17px}
+.soons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.subj.soon{background:transparent;border:2px dashed var(--line);padding:14px;gap:12px}
+.soons .subj.soon .mono{width:46px;height:46px;border-radius:14px;font-size:19px}
+.subj.soon div{display:flex;flex-direction:column;min-width:0}
+.subj.soon b{font-size:18px;color:var(--muted)}
+.subj.soon span{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-family:var(--display);font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat b small{font-size:18px;color:var(--muted)}
+.stat span{color:var(--muted);font-size:15px}
+.back{display:inline-block;margin-bottom:10px;padding:8px 14px 8px 10px;border-radius:99px;background:var(--card);font-weight:700;font-size:15px;color:var(--blue)}
+@media (max-width:620px){.today{grid-template-columns:1fr}.ring{width:130px;height:130px}.today h1{font-size:30px}.soons,.stats{grid-template-columns:1fr}.subj .go{display:none}}
+
+/* Iconsystem und Feinschliff */
+:root{--shadow:0 1px 2px rgba(20,27,52,.05),0 10px 28px rgba(20,27,52,.07)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.stars{display:inline-flex;gap:2px;letter-spacing:0}
+.stars .ic{width:20px;height:20px;stroke:none;fill:var(--line)}
+.stars .ic.f{fill:var(--orange)}
+.res .stars .ic{width:46px;height:46px}
+.q,.theme:not(.side),.subj.main,.stat,.res,.rule,.rv{box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;gap:8px}
+.chip .ic{width:20px;height:20px}
+.chip.hot .ic{fill:#FF8A4F;stroke:#C8440B}
+.wd i .ic{width:18px;height:18px;stroke-width:3}
+.subj .mono .ic{width:32px;height:32px}
+.soons .subj.soon .mono .ic{width:24px;height:24px}
+.subj .go{display:inline-flex;align-items:center;gap:8px}
+.subj .go .ic{width:20px;height:20px}
+.stat{position:relative;padding-top:20px}
+.sico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}
+.sico.o{background:#FFE4D6;color:#C8440B}
+.sico.b{background:var(--blue-soft);color:var(--blue)}
+.sico.b .ic{fill:var(--blue);stroke:none}
+.sico.g{background:var(--good-soft);color:var(--good)}
+.back{display:inline-flex;align-items:center;gap:6px}
+.back .ic{width:18px;height:18px}
+.count .ic{align-self:center;color:#FFB48F}
+.ti{position:relative;flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.ti.tb{background:var(--blue-soft);color:var(--blue)}
+.ti.to{background:#FFE4D6;color:#C8440B}
+.ti.tq{background:#F6DDE6;color:#9C2F5B}
+.ti.tk{background:var(--ink);color:#fff}
+.ti .ic{width:26px;height:26px}
+.badge{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;border:2px solid var(--card)}
+.badge .ic{width:12px;height:12px;stroke-width:3.5}
+.ex{border-color:transparent;background:var(--bg)}
+.ex:hover{border-color:var(--blue);background:var(--card)}
+.theme.side .ex{background:var(--card)}
+.quit{display:grid;place-items:center;color:var(--muted)}
+.kind{display:flex;align-items:center;gap:8px}
+.kind .ic{width:20px;height:20px}
+.fb{align-items:flex-start}
+.fb .btn{align-self:center}
+.fbi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fb.ok .fbi{background:var(--good)}
+.fb.no .fbi{background:var(--bad)}
+.fbi .ic{stroke-width:3}
+.opt{box-shadow:0 2px 0 var(--line)}
+.opt:active{box-shadow:none;transform:translateY(2px)}
+.opt.ok,.opt.no,.opt.dim{box-shadow:none}
+.tile{box-shadow:0 2px 0 var(--line)}
+.line .tile{box-shadow:0 2px 0 #B9C4FF}
+@media (max-width:620px){.em{margin-left:62px}}
+
+/* Start kompakt: passt ohne Scrollen auf ein iPad */
+#app.v-hub{gap:14px;padding-top:16px;padding-bottom:20px}
+.v-hub .logo{font-size:24px}
+.v-hub .today{padding:20px 24px;gap:16px 28px;border-radius:22px}
+.v-hub .today h1{font-size:30px;max-width:17ch;margin-bottom:14px}
+.v-hub .today .btn{min-height:54px;font-size:18px}
+.v-hub .today .hint{margin-top:8px;font-size:13px}
+.tr{display:flex;flex-direction:column;align-items:center;gap:12px}
+.v-hub .ring{width:112px;height:112px}
+.v-hub .ring b{font-size:32px}
+.v-hub .ring span{font-size:11px}
+.v-hub .week{grid-column:auto;border:0;padding:0;gap:6px;grid-template-columns:repeat(7,30px)}
+.v-hub .wd{font-size:11px;gap:3px}
+.v-hub .wd i{width:28px;height:28px}
+.v-hub .wd i .ic{width:15px;height:15px}
+.v-hub .sec{font-size:19px;margin-top:2px}
+.v-hub .subj.main{padding:14px 16px}
+.v-hub .subj.main .mono{width:54px;height:54px;border-radius:16px}
+.v-hub .subj.main b{font-size:22px}
+.v-hub .subj.soon{padding:9px 12px}
+.v-hub .soons .subj.soon .mono{width:38px;height:38px;border-radius:12px}
+.v-hub .subj.soon b{font-size:16px}
+.v-hub .subj.soon span{font-size:13px}
+.v-hub .stat{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:12px 14px;border-radius:16px}
+.v-hub .sico{grid-row:1/3;margin:0}
+.v-hub .stat b{font-size:26px}
+.v-hub .stat b small{font-size:15px}
+.v-hub .stat span{font-size:13px;line-height:1.25}
+@media (max-width:620px){.tr{align-items:flex-start}}
+
+/* Lernzeit */
+.barr{display:flex;gap:8px;align-items:center}
+.chip.link{font-weight:700;color:var(--blue);min-height:40px}
+.chart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:190px;margin-top:8px}
+.bc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.bc i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--blue)}
+.bc.td i{background:var(--orange)}
+.bv{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-height:16px}
+.bl{font-size:11px;line-height:1.2;text-align:center;color:var(--muted)}
+.bc.td .bl{color:var(--ink);font-weight:700}
+.tw{overflow-x:auto}
+.tt{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.tt td{padding:10px 8px;border-top:2px solid var(--bg);white-space:nowrap}
+.tt td:first-child{font-weight:700;padding-left:0}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.v-time .stat{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:12px 14px}
+.sico.k{background:var(--blue-soft);color:var(--blue)}
+.v-time .sico{grid-row:1/3;margin:0}
+.v-time .stat b{font-size:22px}
+.v-time .stat span{font-size:13px}
+@media (max-width:620px){.barr .chip.link span{display:none}}
+.btn.danger{background:var(--bad)}
+.btn.small{min-height:48px;font-size:16px;padding:0 18px;color:var(--muted)}
+
+/* Vokabeln */
+.vchips{display:flex;gap:8px;flex-wrap:wrap}
+.vchip{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px;color:var(--muted)}
+.vchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.vleg>span{display:inline-flex;align-items:center;gap:6px}
+.vd{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.vd.s{background:var(--good)}.vd.l{background:var(--orange)}.vd.n{background:var(--line)}
+.vbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--bg);gap:2px}
+.vbar i{display:block}.vbar i.s{background:var(--good)}.vbar i.l{background:var(--orange)}.vbar i.n{background:var(--line)}
+.vt{width:100%;border-collapse:collapse;font-size:16px}
+.vt td{padding:9px 8px;border-top:2px solid var(--bg);vertical-align:middle}
+.vt td:first-child{width:20px;padding-left:0}
+.vt .ve{font-weight:700;white-space:nowrap}
+.vt .ve small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.vt .vs{width:44px;text-align:right}
+.sent.vw{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:40px}
+.sent.vw.ok{color:var(--good);font-size:32px}
+.opt.sm{font-size:19px;font-weight:600;text-align:left}
+
+/* Englisch: zwei Trainer */
+.tcards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);border-radius:22px;padding:20px;border:2px solid transparent;box-shadow:var(--shadow);transition:border-color .12s,transform .12s}
+.tcard:hover{border-color:var(--blue)}
+.tcard:active{transform:scale(.99)}
+.tch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.tcard h3{font-size:26px;font-weight:800}
+.tcard p{margin:0;color:var(--muted);font-size:16px;min-height:44px}
+.tcard small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.tcard .go{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;font-size:17px}
+.tcard .go .ic{width:20px;height:20px}
+.pill2{display:inline-flex;align-items:center;gap:6px;background:#FFE4D6;color:#8A3410;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;text-align:right}
+.pill2 .ic{width:16px;height:16px}
+.hbtns{display:flex;flex-direction:column;gap:10px;min-width:200px}
+.btn.ghostw{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.vchip.test{border-color:#FFB48F}
+.vchip.test.on{background:var(--orange);border-color:var(--orange)}
+@media (max-width:620px){.tcards{grid-template-columns:1fr}}
+
+/* Lernpäckchen */
+.pks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pk{display:flex;flex-direction:column;gap:8px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--bg);border:2px solid transparent;min-width:0}
+.pk:hover{border-color:var(--blue);background:var(--card)}
+.pk.next{border-color:var(--orange);background:var(--card)}
+.pkh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pkh b{font-size:17px}
+.pkd{display:flex;flex-wrap:wrap;gap:4px}
+.pkd .vd{width:14px;height:14px}
+.pk small{color:var(--muted);font-size:13px}
+.pill.due{background:#FFE4D6;color:#8A3410}
+.vlist{background:var(--card);border-radius:18px;padding:4px 20px;box-shadow:var(--shadow)}
+.vlist summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--blue);min-height:44px}
+.vt .vgh td{padding-top:18px;font-weight:800;font-family:var(--display);border-top:0;color:var(--ink)}
+.vde{margin:-6px 0 0;font-size:24px;font-weight:600;color:var(--blue)}
+@media (max-width:620px){.pks{grid-template-columns:1fr}}
+
+/* ---------- iPad quer ---------- */
+div.side,div.main,.qb,.rg{display:flex;flex-direction:column;gap:22px;min-width:0}
+.pg{display:flex;flex-direction:column;gap:22px}
+@media (min-width:900px){
+  #app{max-width:1180px;padding:20px 28px 28px}
+  /* Start */
+  #app.v-hub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:20px;row-gap:14px;align-content:start}
+  .v-hub>.bar{grid-column:1/-1}
+  .v-hub>.today{grid-column:1;grid-row:2/6;grid-template-columns:1fr;align-content:start;align-self:stretch;justify-items:start}
+  .v-hub>.sec,.v-hub>.subj.main,.v-hub>.soons,.v-hub>.stats{grid-column:2}
+  .v-hub .today h1{font-size:34px;max-width:none}
+  .v-hub .tr{flex-direction:row;align-items:center;gap:24px;width:100%;margin-top:auto;padding-top:18px;border-top:1px solid #2A3359}
+  .v-hub .ring{width:132px;height:132px}
+  .v-hub .ring b{font-size:38px}
+  .v-hub .week{grid-template-columns:repeat(7,34px);gap:6px}
+  .v-hub .stats{grid-template-columns:1fr 1fr 1fr}
+  .v-hub .stat{grid-template-columns:1fr;row-gap:6px}
+  .v-hub .sico{grid-row:auto}
+  /* Englisch */
+  #app.v-home{gap:18px}
+  .v-home .hero{padding:22px 26px}
+  /* Vokabeln und Grammatik: Steuerung links, Inhalt rechts */
+  #app.v-vocab,#app.v-gram,#app.v-writing,#app.v-reading{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:22px;align-items:start}
+  .v-vocab div.side,.v-gram div.side,.v-writing div.side,.v-reading div.side{position:sticky;top:16px;gap:16px}
+  .v-vocab div.side .hero,.v-gram div.side .hero,.v-reading div.side .hero{flex-direction:column;align-items:stretch;padding:22px}
+  .v-vocab div.side .hero h2,.v-gram div.side .hero h2,.v-reading div.side .hero h2{font-size:26px}
+  .v-vocab .hbtns{min-width:0}
+  .v-gram .top h1{font-size:34px}
+  .v-gram .topics{grid-template-columns:1fr 1fr;margin:0}
+  .v-gram .count{align-self:flex-start}
+  .pks{grid-template-columns:1fr 1fr}
+  #app.v-writing{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .fb .fbi{align-self:flex-start}
+  .v-hub .logo{font-size:26px}
+  /* Übung: Aufgabe links, Antworten und Rückmeldung rechts */
+  #app.v-play{gap:16px;min-height:0}
+  .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .qb{gap:14px}
+  .q{padding:24px}
+  .qa .sent{font-size:34px}
+  .qa .sent.vw{font-size:44px}
+  .qans .opts.two{grid-template-columns:1fr 1fr}
+  .fb{flex-direction:column;align-items:stretch}
+  .fb .btn{align-self:stretch}
+  /* Ergebnis */
+  .rg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:22px;align-items:start}
+}
+
+/* Vier Teile wie auf der Checkliste */
+.tcards.four{grid-template-columns:1fr 1fr}
+.tcards.four .tcard{padding:18px;gap:6px}
+.tcards.four .tcard h3{font-size:24px}
+.tcards.four .tcard p{min-height:0}
+.pn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff;font-size:17px}
+.pn.tw2,.ti.tw2{background:#FDE3DA;color:#C2462A}.pn.tw2{background:#E9603F;color:#fff}
+.pn.tb{background:var(--blue);color:#fff}
+.ti.tg{background:#D7F0EA;color:#0F7A67}.pn.tg{background:#17917A;color:#fff}
+.ti.tv{background:#ECE4FB;color:#6A3FC9}.pn.tv{background:#7A4FD9;color:#fff}
+.bps{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:2px solid var(--bg)}
+.bps .sn{flex:none;width:32px;height:32px;border-radius:50%;background:#E9603F;color:#fff;font-family:var(--display);font-weight:800;display:grid;place-items:center}
+.bps b{font-size:18px}
+.bps p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.bps .bpp{color:var(--ink);font-style:italic}
+.wl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-weight:600}
+.rtext{font-size:18px;line-height:1.55;display:flex;flex-direction:column;gap:12px}
+.rtext p{margin:0}
+.rq{display:flex;flex-direction:column;gap:16px}
+.sent.sm2{font-size:24px}
+@media (min-width:900px){.v-play .qa:has(.rtext){max-height:calc(100vh - 110px);overflow:auto}}
+/* Spiel */
+.bar-top{display:flex;align-items:center;gap:14px}
+.quit{width:48px;height:48px;border-radius:12px;background:var(--card);font-size:26px;line-height:1;flex:none}
+.prog{flex:1;height:14px;background:var(--card);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .25s}
+.streak{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.streak.hot{color:var(--orange)}
+.q{background:var(--card);border-radius:22px;padding:28px 24px;display:flex;flex-direction:column;gap:22px}
+.q .kind{font-size:14px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.q .sent{font-family:var(--display);font-weight:600;font-size:32px;line-height:1.25;text-wrap:balance}
+.q .de{color:var(--muted);font-size:18px;margin:-10px 0 0}
+.gap{display:inline-block;min-width:92px;border-bottom:4px solid var(--orange);text-align:center;color:var(--blue);padding:0 6px}
+.gap.ok{color:var(--good);border-color:var(--good)}
+.gap.no{color:var(--bad);border-color:var(--bad)}
+.verb{font-family:var(--body);font-size:18px;color:var(--muted);font-weight:500}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:22px;padding:12px 16px;transition:transform .1s}
+.opt:active{transform:scale(.98)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.opt.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opt.dim{opacity:.45}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row input{flex:1;min-width:200px;min-height:64px;border-radius:14px;border:2px solid var(--line);padding:0 18px;font:600 22px var(--body);color:var(--ink);background:#fff}
+.btn{min-height:64px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:20px;padding:0 26px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.line{min-height:72px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px;align-items:flex-end}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.tile{min-height:52px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:21px}
+.tile.used{visibility:hidden}
+.line .tile{border-color:var(--blue);background:var(--blue-soft)}
+.fb{border-radius:18px;padding:18px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb.ok{background:var(--good-soft)}
+.fb.no{background:var(--bad-soft)}
+.fb h3{font-size:22px;font-weight:800}
+.fb.ok h3{color:var(--good)}
+.fb.no h3{color:var(--bad)}
+.fb p{margin:4px 0 0;font-size:17px;max-width:56ch}
+.fb .txt{flex:1;min-width:240px}
+.fb .right{font-weight:700}
+
+/* Ergebnis */
+.res{background:var(--card);border-radius:22px;padding:32px 24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.res .big{font-family:var(--display);font-weight:800;font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
+.res .stars{font-size:40px}
+.res p{margin:0;color:var(--muted)}
+.review{display:flex;flex-direction:column;gap:12px}
+.rv{background:var(--card);border-radius:16px;padding:16px 18px;border-left:6px solid var(--bad)}
+.rv .s{font-weight:700}
+.rv p{margin:4px 0 0;font-size:16px;color:var(--muted)}
+.rv .r{color:var(--good);font-weight:700}
+.rv .w{color:var(--bad)}
+
+/* Spickzettel */
+.sheetpage{display:flex;flex-direction:column;gap:14px}
+.rule{background:var(--card);border-radius:18px;padding:20px 22px}
+.rule h3{font-size:22px;font-weight:800;margin-bottom:8px}
+.rule p{margin:6px 0 0;max-width:62ch}
+.rule .ex{font-weight:600;color:var(--blue)}
+.rule .form{font-family:var(--display);font-weight:800;font-size:24px;background:var(--blue-soft);border-radius:12px;padding:12px 16px;margin-top:8px;display:inline-block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.trap{background:var(--ink);color:#fff}
+.trap .ex{color:#FFB48F}
+.trap s{color:#8E97B8}
+
+@media (max-width:620px){
+  .topics{grid-template-columns:1fr 1fr}
+  .modes,.two-col{grid-template-columns:1fr}
+  .top h1{font-size:32px}
+  .q .sent{font-size:25px}
+  .opts.two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- Aufgaben: Thema 1 ---------- */
+const SF = [
+["We've been waiting ___ two hours.","for"],
+["She has been learning English ___ 2021.","since"],
+["I've known Mia ___ primary school.","since"],
+["He has been sleeping ___ ten hours.","for"],
+["It has been raining ___ Monday.","since"],
+["They've been friends ___ ages.","for"],
+["I've had this bike ___ my birthday.","since"],
+["We've been living here ___ a long time.","for"],
+["She has been playing handball ___ she was six.","since"],
+["Dad has been cooking ___ half an hour.","for"],
+["I've been awake ___ six o'clock.","since"],
+["You've been on your phone ___ three hours.","for"],
+["We haven't seen Grandma ___ Christmas.","since"],
+["He has been practising ___ a few weeks.","for"],
+["They've been working on the project ___ last week.","since"],
+["I've been reading this book ___ days.","for"],
+["She has been in the team ___ September.","since"],
+["We've been sitting here ___ twenty minutes.","for"],
+["I haven't eaten anything ___ breakfast.","since"],
+["The band has been playing ___ over an hour.","for"],
+["We've been best friends ___ we met at camp.","since"],
+["My brother has been talking ___ the whole lesson.","for"],
+["I've been waiting for this ___ yesterday.","since"],
+["She has been training ___ a couple of months.","for"]
+];
+const WHY_S = "since steht vor einem Zeitpunkt. Er sagt, wann etwas angefangen hat.";
+const WHY_F = "for steht vor einem Zeitraum. Er sagt, wie lange etwas schon dauert.";
+
+const MC = [
+["You look tired. – Yes, I ___ all afternoon.",["have been studying","have studied","am studying"],"Die Tätigkeit hat lange gedauert und die Folge ist noch zu sehen. Wenn die Dauer zählt, nimmst du die continuous form."],
+["I ___ three chapters so far.",["have read","have been reading","am reading"],"Eine Zahl wie three chapters zeigt ein Ergebnis. Bei wie viel oder wie oft steht present perfect simple."],
+["How long ___ Tom?",["have you known","have you been knowing","do you know"],"know ist ein Zustandsverb und hat keine ing-Form. Bei how long steht außerdem nie simple present."],
+["It ___ since this morning.",["has been raining","is raining","rains"],"Im Deutschen heißt es: Es regnet seit heute Morgen. Im Englischen brauchst du present perfect, weil es früher angefangen hat und noch andauert."],
+["We ___ this film twice already.",["have seen","have been seeing","are seeing"],"twice sagt, wie oft etwas passiert ist. Das ist ein Ergebnis, also present perfect simple."],
+["My hands are dirty because I ___ my bike all morning.",["have been repairing","have repaired","repair"],"all morning betont die Dauer, und die Spuren der Tätigkeit sind noch zu sehen. Deshalb continuous."],
+["I ___ my bike. You can ride it again now.",["have repaired","have been repairing","am repairing"],"Das Rad ist fertig. Ein abgeschlossenes Ergebnis steht im present perfect simple."],
+["How many messages ___ today?",["have you written","have you been writing","are you writing"],"how many fragt nach einer Anzahl. Das ist ein Ergebnis, also present perfect simple."],
+["I ___ this phone for two years.",["have had","have been having","have"],"have im Sinn von besitzen ist ein Zustandsverb und hat keine ing-Form. Und mit for brauchst du present perfect, nicht simple present."],
+["Sorry I'm late. ___ long?",["Have you been waiting","Are you waiting","Do you wait"],"Das Warten hat vorhin angefangen und dauert bis jetzt. Für diese Dauer steht present perfect continuous."],
+["Your eyes are red. ___?",["Have you been crying","Have you cried","Do you cry"],"Du siehst die Spuren einer Tätigkeit, die gerade erst aufgehört hat. Dafür steht die continuous form."],
+["I ___ my homework. Can I go out now?",["have finished","have been finishing","am finishing"],"Die Hausaufgaben sind erledigt. Ein fertiges Ergebnis steht im present perfect simple."],
+["We ___ for the test since Monday.",["have been practising","are practising","practise"],"since Monday zeigt: Es hat am Montag angefangen und läuft noch. Das ist present perfect continuous."],
+["She ___ handball for five years, and she still loves it.",["has been playing","plays","is playing"],"Im Deutschen: Sie spielt seit fünf Jahren. Im Englischen steht bei for und since nie eine Gegenwartsform."],
+["He ___ dogs since he was a little boy.",["has liked","has been liking","likes"],"like ist ein Zustandsverb und hat keine ing-Form. Mit since brauchst du trotzdem present perfect."],
+["Lisa ___ to her friend for an hour. She's still on the phone.",["has been talking","is talking","talks"],"Das Gespräch läuft seit einer Stunde und dauert noch an. Dauer bis jetzt bedeutet present perfect continuous."],
+["I ___ to visit Wyoming for years.",["have wanted","have been wanting","want"],"want ist ein Zustandsverb und hat keine ing-Form. Mit for brauchst du present perfect simple."],
+["We ___ two road trips since the summer.",["have taken","have been taking","take"],"two road trips ist eine Anzahl, also ein Ergebnis. Dafür steht present perfect simple."],
+["My cousin ___ much taller since last Thanksgiving.",["has become","has been becoming","becomes"],"become beschreibt eine Veränderung mit Ergebnis. Dafür steht present perfect simple."],
+["She ___ her grandparents since the summer.",["hasn't seen","hasn't been seeing","doesn't see"],"Etwas ist seit einem Zeitpunkt nicht passiert. Die Verneinung steht im present perfect simple: hasn't und die 3. Form."],
+["He ___ a word of German for weeks.",["hasn't spoken","isn't speaking","doesn't speak"],"Seit Wochen nicht passiert: hasn't und die 3. Form. Mit for steht nie eine Gegenwartsform."],
+["The baby next door ___ for the past two hours.",["has been crying","have been crying","is crying"],"The baby ist eine Person, also he, she, it. Dann steht has, nicht have."],
+["Lots of people ___ in line since eight o'clock.",["have been standing","has been standing","are standing"],"people ist Mehrzahl, also have."],
+["They have been travelling ___.",["all day","for all day","since all day"],"all day, all morning und all week stehen ohne for und ohne since."],
+["They ___ each other since Year 5.",["have known","have been knowing","know"],"know hat keine ing-Form. Mit since steht present perfect simple."]
+];
+
+const TY = [
+["We ___ for you since four o'clock.","wait",["have been waiting","'ve been waiting","ve been waiting"],"Das Warten hat um vier angefangen und dauert noch an."],
+["My sister ___ Spanish for two years.","learn",["has been learning","'s been learning"],"Sie lernt immer noch. Bei he, she, it steht has."],
+["How long ___ handball?","you / play",["have you been playing"],"In der Frage steht have vor dem Subjekt: have you been playing."],
+["I ___ my best friend since primary school.","know",["have known","'ve known","ve known"],"know ist ein Zustandsverb und hat keine ing-Form."],
+["It ___ since last night.","snow",["has been snowing","'s been snowing"],"Es schneit immer noch. it braucht has."],
+["Dad ___ for an hour, and dinner still isn't ready.","cook",["has been cooking","'s been cooking"],"Er kocht noch. Die Dauer steht im Mittelpunkt."],
+["She ___ at her grandma's since Friday.","be",["has been","'s been"],"be ist ein Zustandsverb. Es gibt kein has been being."],
+["I ___ five messages to her today.","write",["have written","'ve written","ve written"],"five messages ist eine Anzahl, also ein Ergebnis. Dafür steht present perfect simple."],
+["You ___ videos for three hours! Stop now.","watch",["have been watching","'ve been watching","ve been watching"],"Drei Stunden ohne Pause. Die Dauer zählt."],
+["Tom ___ his dog for six years.","have",["has had","'s had"],"have im Sinn von besitzen hat keine ing-Form."],
+["How long ___ on her presentation?","she / work",["has she been working"],"Frage mit she: has she been working."],
+["We ___ hard since the summer holidays.","train",["have been training","'ve been training","ve been training"],"Das Training läuft seit den Ferien und geht weiter."],
+["I ___ my key. Can you let me in?","lose",["have lost","'ve lost","ve lost"],"Der Schlüssel ist weg. Das ist ein Ergebnis, also present perfect simple."],
+["The kids ___ outside all day, so they're very hungry.","play",["have been playing","'ve been playing","ve been playing"],"all day betont die Dauer, und die Folge ist jetzt zu sehen."],
+["___ to Ireland?","you / ever / be",["have you ever been"],"Erfahrung bis heute steht im present perfect simple: Have you ever been."],
+["I ___ my cousins since last Thanksgiving.","not / see",["haven't seen","have not seen","'ve not seen"],"Verneinung im present perfect simple: haven't und die 3. Form."],
+["He ___ to his host family for days.","not / write",["hasn't written","has not written","'s not written"],"Seit Tagen nicht passiert: hasn't und die 3. Form von write."],
+["My parents ___ along to the radio since we got in the car.","sing",["have been singing","'ve been singing","ve been singing"],"Sie singen immer noch. parents ist Mehrzahl, also have."],
+["Uncle Ben ___ in the kitchen all morning.","cook",["has been cooking","'s been cooking"],"all morning betont die Dauer. Uncle Ben ist he, also has."],
+["The baby ___ for the past two hours.","cry",["has been crying","'s been crying"],"The baby ist he, she oder it, also has. Bei cry bleibt das y: crying."],
+["We ___ three states on this trip so far.","visit",["have visited","'ve visited","ve visited"],"three states ist eine Anzahl. Das Ergebnis steht im present perfect simple."],
+["The town ___ much bigger since 2010.","become",["has become","'s become"],"become beschreibt eine Veränderung mit Ergebnis, also simple. Die 3. Form heißt become."],
+["I ___ to see the parade for years.","want",["have wanted","'ve wanted","ve wanted"],"want ist ein Zustandsverb und hat keine ing-Form."],
+["My host family ___ me on two trips since I arrived.","take",["has taken","have taken"],"two trips ist eine Anzahl, also simple. Die 3. Form von take heißt taken."],
+["He ___ on the same level for forty minutes.","play",["has been playing","'s been playing"],"Er spielt noch. for forty minutes zeigt die Dauer."]
+];
+
+const BU = [
+["Ich warte seit zwei Stunden.","I have been waiting for two hours",["since","am"],"Deutsch nimmt die Gegenwart, Englisch present perfect continuous. two hours ist ein Zeitraum, also for."],
+["Wir wohnen seit 2020 hier.","We have been living here since 2020",["for","are"],"2020 ist ein Zeitpunkt, also since."],
+["Wie lange lernst du schon Englisch?","How long have you been learning English",["do","are"],"Nach how long kommt have, dann das Subjekt, dann been und die ing-Form."],
+["Sie kennt ihn seit drei Jahren.","She has known him for three years",["since","knows","been"],"know hat keine ing-Form. three years ist ein Zeitraum, also for."],
+["Es regnet seit heute Morgen.","It has been raining since this morning",["for","is"],"this morning ist ein Zeitpunkt, also since."],
+["Ich warte seit zwanzig Minuten auf dich.","I have been waiting for you for twenty minutes",["since","am"],"wait for you und for twenty minutes. Hier steht for zweimal."],
+["Er spielt Fußball, seit er sechs war.","He has been playing football since he was six",["for","is"],"he was six ist ein Zeitpunkt in der Vergangenheit, also since."],
+["Meine Eltern arbeiten seit Stunden im Garten.","My parents have been working in the garden for hours",["since","has"],"parents ist Mehrzahl, also have. hours ist ein Zeitraum, also for."],
+["Ich habe ihn seit Wochen nicht gesehen.","I have not seen him for weeks",["since","been","seeing"],"Verneinung im present perfect simple: have not und die 3. Form. weeks ist ein Zeitraum, also for."],
+["Das Baby weint schon den ganzen Tag.","The baby has been crying all day",["have","for","is"],"The baby braucht has. all day steht ohne for."],
+["Wir warten seit einer Stunde auf den Bus.","We have been waiting for the bus for an hour",["since","are"],"an hour ist ein Zeitraum, also for. wait for the bus braucht ein eigenes for."],
+["Sie lernt seit September Spanisch.","She has been learning Spanish since September",["for","is"],"September ist ein Zeitpunkt, also since."],
+["Ich kenne meine beste Freundin seit der Grundschule.","I have known my best friend since primary school",["for","been","knowing"],"know hat keine ing-Form. primary school ist hier ein Zeitpunkt, also since."],
+["Es schneit seit Tagen.","It has been snowing for days",["since","is"],"days ist ein Zeitraum, also for."],
+["Wie lange wartest du schon?","How long have you been waiting",["do","are"],"Frage: have vor dem Subjekt, dann been und die ing-Form."],
+["Er hat seit Wochen nicht angerufen.","He has not called for weeks",["since","been"],"Nicht passiert seit einem Zeitraum: has not und die 3. Form, dann for."],
+["Sie sind seit Montag in New York.","They have been in New York since Monday",["for","are","being"],"be hat hier keine ing-Form. Monday ist ein Zeitpunkt, also since."],
+["Mein Bruder spielt schon den ganzen Tag Videospiele.","My brother has been playing video games all day",["have","for"],"My brother ist he, also has. all day steht ohne for."],
+["Ich habe mein Handy seit Weihnachten.","I have had my phone since Christmas",["for","been","having"],"have im Sinn von besitzen hat keine ing-Form. Christmas ist ein Zeitpunkt, also since."]
+];
+
+const ING = "Die ing-Form heißt ___.", P3 = "Die 3. Form heißt ___.";
+const VF = [
+[ING,"stay",["staying"],"Nach einem Vokal bleibt das y stehen: stay, staying."],
+[ING,"cry",["crying"],"Das y bleibt immer stehen: cry, crying."],
+[ING,"take",["taking"],"Das stumme e am Ende fällt weg: take, taking."],
+[ING,"become",["becoming"],"Das stumme e am Ende fällt weg: become, becoming."],
+[ING,"prepare",["preparing"],"Das stumme e am Ende fällt weg: prepare, preparing."],
+[ING,"message",["messaging"],"Das stumme e fällt weg, das g am Ende von ing bleibt: messaging."],
+[ING,"write",["writing"],"Das stumme e am Ende fällt weg: write, writing."],
+[ING,"make",["making"],"Das stumme e am Ende fällt weg: make, making."],
+[ING,"practise",["practising","practicing"],"Das stumme e am Ende fällt weg: practise, practising."],
+[ING,"sit",["sitting"],"Kurzer Vokal und ein Konsonant am Ende: Der Konsonant wird verdoppelt."],
+[ING,"swim",["swimming"],"Kurzer Vokal und ein Konsonant am Ende: Der Konsonant wird verdoppelt."],
+[ING,"run",["running"],"Kurzer Vokal und ein Konsonant am Ende: Der Konsonant wird verdoppelt."],
+[ING,"shop",["shopping"],"Kurzer Vokal und ein Konsonant am Ende: Der Konsonant wird verdoppelt."],
+[ING,"get",["getting"],"Kurzer Vokal und ein Konsonant am Ende: Der Konsonant wird verdoppelt."],
+[ING,"travel",["travelling","traveling"],"Im britischen Englisch wird das l verdoppelt: travelling."],
+[P3,"be",["been"],"be, was / were, been."],
+[P3,"take",["taken"],"take, took, taken."],
+[P3,"become",["become"],"become, became, become."],
+[P3,"speak",["spoken"],"speak, spoke, spoken."],
+[P3,"write",["written"],"write, wrote, written."],
+[P3,"know",["known"],"know, knew, known."],
+[P3,"see",["seen"],"see, saw, seen."],
+[P3,"have",["had"],"have, had, had."],
+[P3,"eat",["eaten"],"eat, ate, eaten."],
+[P3,"go",["gone"],"go, went, gone."],
+[P3,"buy",["bought"],"buy, bought, bought."],
+[P3,"fly",["flown"],"fly, flew, flown."],
+[P3,"sing",["sung"],"sing, sang, sung."],
+[P3,"leave",["left"],"leave, left, left."],
+[P3,"begin",["begun"],"begin, began, begun."],
+[P3,"feel",["felt"],"feel, felt, felt."],
+[P3,"choose",["chosen"],"choose, chose, chosen."],
+[P3,"run",["run"],"run, ran, run."],
+[P3,"tell",["told"],"tell, told, told."]
+];
+
+const WR = [
+["the dog next door / bark / for the past hour",["The dog next door has been barking for the past hour"],"Die Tätigkeit läuft noch, also continuous. the dog ist it, also has."],
+["my parents / know / each other / since 2005",["My parents have known each other since 2005"],"know hat keine ing-Form, also simple. parents ist Mehrzahl, also have."],
+["it / snow / since yesterday",["It has been snowing since yesterday","It's been snowing since yesterday"],"Es schneit immer noch, also continuous."],
+["we / visit / four national parks / so far",["We have visited four national parks so far","We've visited four national parks so far"],"four national parks ist eine Anzahl, also simple."],
+["Lisa / wait / for the bus / for half an hour",["Lisa has been waiting for the bus for half an hour"],"Sie wartet noch, die Dauer zählt, also continuous."],
+["I / not see / my cousins / since the summer",["I have not seen my cousins since the summer","I haven't seen my cousins since the summer"],"Nicht passiert seit einem Zeitpunkt: have not und die 3. Form."],
+["my brother / practise / the drums / all day",["My brother has been practising the drums all day","My brother has been practicing the drums all day"],"all day betont die Dauer, also continuous. Kein for vor all day."],
+["they / have / their dog / for three years",["They have had their dog for three years","They've had their dog for three years"],"have im Sinn von besitzen hat keine ing-Form, also simple."],
+["how long / you / learn / English / ?",["How long have you been learning English"],"Frage nach der Dauer: have vor dem Subjekt, dann been und die ing-Form."],
+["Tom / want / a new phone / for ages",["Tom has wanted a new phone for ages"],"want hat keine ing-Form, also simple."],
+["she / write / three emails / this morning",["She has written three emails this morning","She's written three emails this morning"],"three emails ist eine Anzahl, also simple. Die 3. Form von write heißt written."],
+["the fans / wait / outside the stadium / since nine o'clock",["The fans have been waiting outside the stadium since nine o'clock"],"Sie warten noch, also continuous. fans ist Mehrzahl, also have."]
+];
+
+/* ---------- Wiederholung: letzte Arbeit (Unit 1) ---------- */
+const WMC = [
+["Tom: “I am tired.” Tom said that he ___ tired.",["was","is","has been"],"In der indirekten Rede rückt die Zeit einen Schritt zurück: simple present wird simple past."],
+["Mia: “I have finished my project.” Mia said that she ___ her project.",["had finished","has finished","finished"],"Present perfect wird in der indirekten Rede zu past perfect: had und die 3. Form."],
+["Ben: “I went to the game.” Ben said that he ___ to the game.",["had gone","went","has gone"],"Simple past wird in der indirekten Rede zu past perfect."],
+["Coach: “We will win.” The coach said that they ___ win.",["would","will","had"],"will wird in der indirekten Rede zu would."],
+["Lena: “I can help you.” Lena said that she ___ help me.",["could","can","had"],"can wird in der indirekten Rede zu could."],
+["“We are practising for the parade.” They said that they ___ for the parade.",["were practising","are practising","practise"],"Present progressive wird zu past progressive: was oder were und die ing-Form."],
+["“You must wear your ID card.” The teacher said that we ___ wear our ID cards.",["had to","must to","have to"],"must und have to werden in der indirekten Rede zu had to."],
+["“Do you need a ticket?” Karl wanted to know ___ a ticket.",["if he needed","did he need","if did he need"],"Indirekte Frage ohne Fragewort: if, dann Subjekt und Verb wie im Aussagesatz. do und did fallen weg."],
+["“When does the game start?” She asked ___.",["when the game started","when did the game start","when started the game"],"Nach dem Fragewort steht die Wortstellung eines Aussagesatzes. does fällt weg, die Zeit rückt zurück."],
+["“Don't forget your tickets!” Mum told us ___ our tickets.",["not to forget","don't forget","to forgot"],"Verneinte Aufforderung: told somebody not to und die Grundform."],
+["“Sit down, please.” The teacher told the students ___.",["to sit down","sit down","that sit down"],"Aufforderung in der indirekten Rede: told somebody to und die Grundform."],
+["“I'm planning a party.” Grace said that she ___ a party.",["was planning","is planning","planned"],"Die Zeit rückt immer einen Schritt zurück, auch wenn es sich ungewohnt anhört: am planning wird was planning."],
+["“We will meet next week.” He said that they would meet ___.",["the following week","next week","the last week"],"Auch Zeitangaben ändern sich: next week wird the following week."],
+["“I ate two burgers.” She said that she ___ two burgers.",["had eaten","had been eaten","has eaten"],"Simple past wird past perfect: had und die 3. Form. Ein been gehört hier nicht hinein."],
+["“Why haven't you chosen drama?” She asked me why I ___ drama.",["hadn't chosen","haven't chosen","didn't chose"],"Present perfect wird past perfect: hadn't chosen. Die Wortstellung ist wie im Aussagesatz."],
+["“Please don't tell my mum!” He asked us ___ his mum.",["not to tell","if we can't tell","to not told"],"Eine Bitte oder Aufforderung wird zu asked somebody not to und der Grundform. Kein if, kein can."],
+["“I felt ill and didn't run fast.” She said that she had felt ill and ___ fast.",["hadn't run","didn't run","can't run"],"Beide Verben rücken zurück: felt wird had felt, didn't run wird hadn't run."],
+["Students ___ use their phones in class. It is forbidden.",["aren't allowed to","don't have to","aren't allowed"],"Verbot: not be allowed to. don't have to heißt nicht müssen, nicht nicht dürfen."],
+["You ___ carry your ID card at all times. It is a rule.",["have to","are allowed","must to"],"Pflicht: have to oder must. Nach must steht kein to."]
+];
+const WTY = [
+["Anna: “I like the marching band.” Anna said that she ___ the marching band.","like",["liked"],"Simple present wird in der indirekten Rede zu simple past."],
+["“I will call you.” He said that he ___ me.","call",["would call"],"will wird zu would."],
+["“I have seen the film.” She said that she ___ the film.","see",["had seen","'d seen"],"Present perfect wird zu past perfect: had seen."],
+["“What are you wearing to the dance?” She asked what I ___ to the dance.","wear",["was wearing"],"Present progressive wird zu past progressive. Die Wortstellung ist wie im Aussagesatz."],
+["“Open the window!” The teacher told me ___ the window.","open",["to open"],"Aufforderung: told somebody to und die Grundform."],
+["“Don't run!” He told us ___.","not / run",["not to run"],"Verneinte Aufforderung: not to und die Grundform."],
+["“What happened at the pep rally?” Karl asked what ___ at the pep rally.","happen",["had happened"],"Simple past wird zu past perfect. happened schreibt sich mit e vor dem d."]
+];
+const WBU = [
+["Er fragte, wo ich wohne.","He asked where I lived",["did","live","do"],"Indirekte Frage: Fragewort, dann Subjekt und Verb. Die Zeit rückt zurück."],
+["Wir dürfen unser Handy nicht benutzen.","We are not allowed to use our phones",["must","have"],"nicht dürfen heißt not be allowed to."]
+];
+
+/* ---------- Fehler aus der letzten Schreibaufgabe ---------- */
+const FIX = [
+["River High is ___ nice school.",["such a","a so","so a"],"Vor einem Nomen mit Adjektiv steht such a: such a nice school. so steht nur vor dem Adjektiv allein: The school is so nice."],
+["Every student ___ a locker.",["has","have","are having"],"every student ist Einzahl, also he oder she. Dann steht has."],
+["We ___ to use our phones in the cafeteria.",["are only allowed","only allowed","only are allow"],"be allowed to braucht immer eine Form von be: we are allowed."],
+["I would choose theatre because it ___.",["is so much fun","makes so much fun","does so much fun"],"Deutsch: Es macht Spaß. Englisch: It is fun. make fun gibt es so nicht."],
+["For many ___, Homecoming is the best event of the year.",["people","peoples","persons"],"people ist schon Mehrzahl und bekommt kein s."],
+["For many people ___ better than Christmas.",["Homecoming is","is Homecoming","Homecoming it is"],"Im englischen Aussagesatz steht das Subjekt immer vor dem Verb, auch wenn der Satz anders anfängt."],
+["The teachers are very friendly and ___.",["helpful","helpfull","helpfully"],"Adjektive auf ful haben nur ein l: helpful, careful, beautiful."],
+["You ___ join a club so that you make friends quickly.",["should","should to","shall to"],"Ein Ratschlag: you should und die Grundform, ohne to. In der letzten E-Mail fehlten die Ratschläge ganz."],
+["All students ___ up in nice clothes and dance together.",["dress","dressed","are dress"],"Du beschreibst, was jedes Jahr passiert. Dafür steht simple present, und zwar bei beiden Verben."],
+["We aren't allowed ___ the campus during lessons.",["to leave","leave","leaving"],"Nach be allowed steht to und die Grundform."],
+["The food is often nice, but sometimes ___ could be better.",["it","they","he"],"food ist Einzahl und eine Sache, also it."],
+["Our timetable is a bit boring ___ we have the same lessons every day.",["because","so that","however"],"Du gibst einen Grund an, also because. Kritik ohne Begründung kostet Punkte."],
+["The rules are strict. ___, most teachers are really friendly.",["However","Because","So that"],"However leitet einen Gegensatz ein und steht mit Komma am Satzanfang."],
+["My advice: ___ a club so that you make friends quickly.",["join","to join","joining"],"Ein Ratschlag als Aufforderung steht in der Grundform ohne to: Join a club."],
+["Why ___ you try the drama club?",["don't","not","aren't"],"Why don't you und die Grundform ist eine freundliche Art, einen Ratschlag zu geben."],
+["I didn't like PE much ___ it is very competitive.",["because","so","but"],"Kritik braucht eine Begründung. Den Grund leitest du mit because ein."],
+["There ___ many special events during the school year.",["are","is","have"],"events ist Mehrzahl, also there are."],
+["Homecoming is the ___ event of the year.",["biggest","most big","bigger"],"Kurze Adjektive steigerst du mit er und est: big, bigger, the biggest."],
+["I ___ a great time at the homecoming dance last October.",["had","have had","has"],"last October ist eine abgeschlossene Zeit in der Vergangenheit. Dafür steht simple past."],
+["I ___ at this school for a year now, and I love it.",["have been","am","was"],"for a year now reicht bis heute. Dafür steht present perfect, nicht die Gegenwart."],
+["Our school ___ about 2,000 students.",["has","have","is having"],"Our school ist Einzahl, also has."]
+];
+
+
+/* ---------- Vokabeln Unit 2 Wyoming, Wortliste S. 228 bis 233 ---------- */
+// [Seite, Englisch, Deutsch, weitere akzeptierte Antworten, Formen]
+const VOC = [
+[228,"Thanksgiving","Erntedankfest in den USA"],
+[228,"image","Bild, Abbild, Vorstellung"],
+[228,"holiday","Feiertag (auch: Urlaub, Ferien)"],
+[228,"settler","Siedler, Siedlerin"],
+[228,"Native American","amerikanischer Ureinwohner, amerikanische Ureinwohnerin"],
+[228,"turkey","Truthahn, Pute"],
+[228,"pumpkin","Kürbis"],
+[228,"to point out","hinweisen, aufmerksam machen"],
+[228,"at the top","oben, an der Spitze"],
+[228,"at the bottom","unten, am Ende"],
+[228,"foreground","Vordergrund"],
+[228,"top-right","oben rechts","top right"],
+[228,"top-left","oben links","top left"],
+[228,"view","Aussicht, Ansicht, Meinung"],
+[229,"president","Präsident, Präsidentin"],
+[229,"to unite","vereinigen, verbinden"],
+[229,"Pilgrim Fathers","Pilgerväter","pilgrims|pilgrim"],
+[229,"to steal","stehlen","","steal, stole, stolen"],
+[229,"corn","Mais"],
+[229,"agreement","Vereinbarung, Zustimmung"],
+[229,"Christian","Christ, Christin; christlich"],
+[229,"religious","religiös"],
+[229,"freedom","Freiheit"],
+[229,"relations","Beziehungen, Verhältnis"],
+[229,"keyword","Schlüsselwort, Stichwort","key word"],
+[229,"to number","nummerieren, abzählen"],
+[229,"to crash","abstürzen, knallen"],
+[229,"luggage","Gepäck, Reisegepäck"],
+[229,"buddy","Kumpel"],
+[229,"to be located","sich befinden, gelegen sein","located"],
+[229,"reservation","Reservierung; Reservat"],
+[229,"century","Jahrhundert"],
+[229,"to enter","eingeben; hereinkommen"],
+[229,"region","Region, Gegend"],
+[229,"geyser","Geysir"],
+[229,"to seek","suchen (gehoben)","","seek, sought, sought"],
+[229,"glorious","glorreich, prachtvoll"],
+[229,"plains","Ebene, Flachland","plain"],
+[229,"trail","Weg, Pfad, Spur"],
+[229,"known","bekannt"],
+[229,"colonel","Oberst"],
+[229,"imagination","Fantasie, Vorstellungskraft"],
+[229,"hunter","Jäger, Jägerin"],
+[229,"to found","gründen (eine Stadt)"],
+[229,"to remain","übrig bleiben, bleiben"],
+[229,"figure","Gestalt, Figur"],
+[229,"critical","kritisch"],
+[230,"to turn into","verwandeln, sich verwandeln in"],
+[230,"crime","Verbrechen"],
+[230,"to commit","begehen (ein Verbrechen)"],
+[230,"entertainment","Unterhaltung"],
+[230,"heritage","Erbe, Kulturerbe"],
+[230,"territory","Gebiet, Territorium"],
+[230,"to influence","beeinflussen"],
+[230,"disease","Krankheit"],
+[230,"in addition to","zusätzlich zu, außerdem","in addition"],
+[230,"community","Gemeinschaft, Gemeinde"],
+[230,"violence","Gewalt"],
+[230,"as a consequence","folglich, daher"],
+[230,"to force","zwingen"],
+[230,"government","Regierung"],
+[230,"to leave behind","zurücklassen","leave sb behind|leave sth behind","leave, left, left"],
+[230,"to grow","wachsen, anbauen","","grow, grew, grown"],
+[230,"to establish","gründen, einführen, schaffen"],
+[230,"poor","arm; schlecht"],
+[230,"quality","Qualität"],
+[230,"in order to","um ... zu","in order to do sth"],
+[230,"treatment","Behandlung"],
+[230,"despair","Verzweiflung"],
+[230,"to list","auflisten"],
+[230,"to remind","erinnern (an etwas, das man tun soll)"],
+[230,"murder","Mord"],
+[230,"slavery","Sklaverei"],
+[230,"rather than","anstelle von, und nicht"],
+[230,"harvest","Ernte"],
+[230,"prayer","Gebet"],
+[230,"instead","stattdessen"],
+[230,"personally","persönlich (Adverb)"],
+[231,"to some extent","bis zu einem gewissen Grad"],
+[231,"to abuse","missbrauchen"],
+[231,"as far as","soweit"],
+[231,"to be aware of","sich einer Sache bewusst sein","aware of|be aware of sth"],
+[231,"after all","schließlich"],
+[231,"to have a look at","sich etwas ansehen","have a look"],
+[231,"to consider","nachdenken über, berücksichtigen"],
+[231,"catchy","eingängig, einprägsam"],
+[231,"headline","Schlagzeile, Überschrift"],
+[231,"small-town","kleinstädtisch","small town"],
+[231,"to associate","in Verbindung bringen"],
+[231,"to guide","führen, den Weg zeigen"],
+[231,"horseback ride","Ausritt, Reitausflug"],
+[231,"forest","Wald"],
+[231,"peaceful","friedlich, ruhig"],
+[231,"to book","buchen, reservieren"],
+[231,"used to","früher (gewohnheitsmäßig) etwas getan haben","used to do sth"],
+[231,"to observe","beobachten, bemerken"],
+[231,"wildlife","Tier- und Pflanzenwelt"],
+[231,"firearm","Schusswaffe"],
+[231,"visitor","Besucher, Besucherin"],
+[231,"to fire","abfeuern, schießen"],
+[231,"gun","Pistole, Gewehr"],
+[231,"hunting","Jagd, Jagen"],
+[231,"gunfight","Schießerei"],
+[231,"staff","Personal, Belegschaft"],
+[231,"range","Reichweite, Bereich, Angebot"],
+[231,"exhibit","Ausstellung, Ausstellungsstück","exhibition"],
+[231,"to have sth done","etwas tun lassen","have something done|have sth done"],
+[231,"bull","Stier, Bulle"],
+[231,"original","ursprünglich, Original-"],
+[231,"site","Stelle, Platz, Ort"],
+[231,"various","verschieden"],
+[232,"to view","betrachten, ansehen"],
+[232,"object","Objekt, Gegenstand"],
+[232,"unique","einzigartig"],
+[232,"valley","Tal"],
+[232,"hot springs","heiße Quellen"],
+[232,"skiing","Skifahren"],
+[232,"fall","Herbst (amerikanisch)","autumn"],
+[232,"to come across","stoßen auf, begegnen","","come, came, come"],
+[232,"farming","Ackerbau und Viehzucht, Landwirtschaft"],
+[232,"ranching","Viehwirtschaft"],
+[232,"contest","Wettbewerb, Wettkampf"],
+[232,"rancher","Viehzüchter, Viehzüchterin"],
+[232,"to provide with","jemanden mit etwas versorgen","provide sb with sth|provide"],
+[232,"to experience","erleben, erfahren"],
+[232,"to own","besitzen"],
+[232,"to take pride in","stolz sein auf","take pride"],
+[232,"landscape","Landschaft"],
+[232,"to watch out for","aufpassen auf","watch out"],
+[232,"country life","Leben auf dem Land"],
+[232,"sky","Himmel"],
+[232,"stunning","toll, umwerfend"],
+[232,"snow","Schnee"],
+[232,"icy","eisig, vereist"],
+[232,"to measure","messen"],
+[233,"temperature","Temperatur"],
+[233,"degree","Grad"],
+[233,"length","Länge"],
+[233,"height","Höhe, Körpergröße"],
+[233,"debate","Debatte, Diskussion"],
+[233,"position","Position, Standpunkt"],
+[233,"to argue","argumentieren"],
+[233,"to interrupt","unterbrechen"]
+];
+const VPAGES = [228,229,230,231,232,233];
+const VSURE = 4;   // sicher: einmal Deutsch nach Englisch und einmal Englisch nach Deutsch richtig geschrieben
+// weitere deutsche Antworten, die beim Schreiben gelten
+const DEX = {
+"Thanksgiving":"erntedankfest|erntedanktag|thanksgiving", "Native American":"ureinwohner|ureinwohnerin|amerikanischer ureinwohner",
+"to point out":"hinweisen auf|zeigen auf|deuten auf", "used to":"früher|pflegte zu|früher etwas getan haben|früher gemacht",
+"to have sth done":"etwas tun lassen|etwas machen lassen|machen lassen|tun lassen", "to be aware of":"bewusst sein|sich bewusst sein",
+"to some extent":"gewissermaßen|bis zu einem gewissen grad", "as far as":"soweit|so weit", "in order to":"um zu|damit",
+"to take pride in":"stolz sein auf|stolz sein", "to provide with":"versorgen|versorgen mit|jemanden versorgen", "to watch out for":"aufpassen|aufpassen auf",
+"to come across":"begegnen|stoßen auf|treffen auf", "to have a look at":"ansehen|anschauen|sich etwas ansehen|sich ansehen",
+"to leave behind":"zurücklassen|hinterlassen", "Pilgrim Fathers":"pilger|pilgerväter", "to remind":"erinnern|erinnern an",
+"fall":"herbst", "holiday":"feiertag|urlaub|ferien", "to be located":"sich befinden|liegen|gelegen sein", "to turn into":"verwandeln|sich verwandeln|werden zu",
+"in addition to":"zusätzlich|außerdem|zusätzlich zu", "rather than":"statt|anstatt|anstelle|anstelle von|lieber als",
+"horseback ride":"ausritt|reitausflug|ritt", "hot springs":"heiße quellen|thermalquellen", "wildlife":"tierwelt|tier- und pflanzenwelt|natur",
+"country life":"landleben|leben auf dem land", "small-town":"kleinstädtisch", "farming":"landwirtschaft|ackerbau|ackerbau und viehzucht"
+};
+const dnorm = x => x.toLowerCase().replace(/\(.*?\)/g, " ").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+  .replace(/(^|\s)(jdn|jdm|jds|etw|etwas|jemanden|jemandem|jemand)(?=\s|$)/g, " ").replace(/^\s*(der|die|das|den|ein|eine)\s+/, "")
+  .replace(/[.…?!"„“'’-]/g, " ").replace(/\s+/g, " ").trim();
+function vcheckDe(w, v) {
+  const ok = w[2].split(/[,;]/).concat(DEX[w[1]] ? DEX[w[1]].split("|") : []).map(dnorm).filter(Boolean);
+  const okNoSich = ok.map(x => x.replace(/^sich /, ""));
+  const given = v.split(/,|;|\/| oder | und /).map(dnorm).filter(Boolean);
+  if (given.some(g => ok.includes(g) || okNoSich.includes(g.replace(/^sich /, "")))) return "ok";
+  if (given.some(g => g.length >= 4 && ok.some(a => a.length >= 4 && lev(a, g) === 1))) return "near";
+  return "no";
+}
+const VSTEP = [0, 0, 1, 2, 4, 7, 14];   // Tage bis zur nächsten Abfrage je Fach
+var today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+const vk = w => "v" + hk(w[1]);
+const vbox = w => ((S.vb || {})[vk(w)] || {}).b || 0;
+const vdue = w => { const e = (S.vb || {})[vk(w)]; return !!e && e.d <= today(); };
+const vstrip = x => norm(x).replace(/^to /, "").replace(/\b(sb|sth|something|somebody)\b/g, "").replace(/[()]/g, "").replace(/\s+/g, " ").trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 2;
+  let prev = Array.from({length:n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function vcheck(w, v) {
+  const g = vstrip(v), all = [w[1]].concat(w[3] ? w[3].split("|") : []).map(vstrip);
+  if (all.includes(g)) return "ok";
+  if (g.length >= 4 && all.some(a => a.length >= 4 && lev(a, g) === 1)) return "near";
+  return "no";
+}
+let vpage = -1;   // -1 = Seiten für den Vokabeltest
+const VTEST = [228,229,230,231];
+const vtestPool = () => VOC.filter(w => VTEST.includes(w[0]));
+
+// Lernpäckchen nach Wortfeldern, nicht nach Buchreihenfolge
+const VGROUPS = [
+["Thanksgiving und Feiertage", ["Thanksgiving","holiday","turkey","pumpkin","harvest","prayer","corn","Pilgrim Fathers"]],
+["Geschichte der USA", ["settler","Native American","president","to unite","century","to found","to establish","territory","reservation","heritage"]],
+["Gesellschaft und Zusammenleben", ["freedom","religious","Christian","community","government","relations","agreement","slavery","treatment"]],
+["Unrecht und Not", ["crime","to commit","murder","violence","to force","to abuse","to steal","despair","disease"]],
+["Wilder Westen", ["firearm","gun","gunfight","to fire","hunting","hunter","colonel","bull","horseback ride"]],
+["Landschaft und Natur", ["region","geyser","plains","trail","forest","wildlife","to observe","glorious","peaceful"]],
+["Bilder beschreiben", ["image","foreground","at the top","at the bottom","top-right","top-left","view","figure","to point out"]],
+["Reisen und Besuche", ["luggage","to crash","to be located","to book","visitor","to guide","site","exhibit","staff","buddy"]],
+["Texte verbinden", ["in addition to","as a consequence","in order to","rather than","instead","after all","as far as","to some extent","personally"]],
+["Denken und Meinung", ["to consider","to be aware of","critical","to influence","to associate","imagination","to remind","known","to seek"]],
+["Nützliche Verben", ["to enter","to remain","to turn into","to leave behind","to grow","to list","to number","to have a look at","to have sth done","used to"]],
+["Medien und Eigenschaften", ["entertainment","headline","catchy","keyword","small-town","quality","poor","original","various","range"]],
+["Land und Landwirtschaft", ["farming","ranching","rancher","country life","landscape","valley","hot springs","contest","to own","to provide with"]],
+["Wetter und Messen", ["snow","icy","sky","fall","skiing","temperature","degree","length","height","to measure"]],
+["Sehen und Erleben", ["to view","object","unique","stunning","to experience","to come across","to take pride in","to watch out for"]],
+["Diskutieren", ["debate","position","to argue","to interrupt"]]
+].map(([name, list], i) => ({i, name, words: list.map(en => VOC.find(w => w[1] === en))}));
+const gTest = g => g.words.every(w => VTEST.includes(w[0]));
+const vgroupsShown = () => VGROUPS.filter(g => vpage === -1 ? gTest(g) : true);
+let vgroup = null;   // gewähltes Päckchen für die nächste Runde
+function nextGroup() { return vgroupsShown().find(g => g.words.some(w => !vbox(w))) || null; }
+function vpool() { return vpage === -1 ? vtestPool() : vpage ? VOC.filter(w => w[0] === vpage) : VOC; }
+function vstats(list) {
+  let neu = 0, lern = 0, sicher = 0, due = 0;
+  list.forEach(w => { const b = vbox(w); if (!b) neu++; else if (b >= VSURE) sicher++; else lern++; if (b && vdue(w)) due++; });
+  return {neu, lern, sicher, due, all: list.length};
+}
+function vq(w) {
+  const b = vbox(w);
+  const why = "Seite " + w[0] + (w[4] ? ". Formen: " + w[4] + "." : ".");
+  if (b < 2) {
+    const others = shuffle(VOC.filter(x => x !== w)).slice(0, 3).map(x => x[2]);
+    return {t:"vmc", w, en:w[1], a:w[2], opts:shuffle([w[2]].concat(others)), why};
+  }
+  return b % 2 === 0 ? {t:"vty", w, de:w[2], why} : {t:"vtd", w, en:w[1], why};
+}
+function vselect(n) {
+  let pool, g = vgroup !== null ? VGROUPS[vgroup] : null;
+  const dueAll = (g ? g.words : vpool()).filter(w => vbox(w) && vdue(w)).sort((a, b) => vbox(a) - vbox(b));
+  if (!g && !dueAll.length) g = nextGroup();
+  pool = g ? g.words : vpool();
+  const due = pool.filter(w => vbox(w) && vdue(w)).sort((a, b) => vbox(a) - vbox(b)).slice(0, n);
+  const neu = g ? pool.filter(w => !vbox(w)) : [];
+  let rest = [];
+  if (due.length + neu.length < (g ? Math.min(n, pool.length) : 1)) {
+    rest = pool.filter(w => !due.includes(w) && !neu.includes(w)).sort((a, b) => vbox(a) - vbox(b) || (((S.vb || {})[vk(a)] || {}).d || 0) - (((S.vb || {})[vk(b)] || {}).d || 0)).slice(0, (g ? Math.min(n, pool.length) : n) - due.length - neu.length);
+  }
+  R_group = g;
+  // erst Bekanntes wiederholen, dann neue Wörter in Vierergruppen: ansehen, dann abfragen
+  let seq = shuffle(due.concat(rest)).map(vq);
+  const nn = shuffle(neu);
+  for (let i = 0; i < nn.length; i += 4) {
+    const ch = nn.slice(i, i + 4);
+    seq = seq.concat(ch.map(w => ({t:"vin", w})), shuffle(ch).map(vq));
+  }
+  return seq;
+}
+let R_group = null;
+function vupdate(w, ok) {
+  if (!S.vb) S.vb = {};
+  const e = S.vb[vk(w)] || {b:0, d:0};
+  e.b = ok ? (e.b ? Math.min(6, e.b + 1) : 2) : 1;   // neu und gleich gewusst: ab morgen selbst schreiben
+  e.d = today() + VSTEP[e.b];
+  S.vb[vk(w)] = e;
+}
+
+
+function vocabView() {
+  const st = vstats(vpool()), all = vstats(VOC), ng = nextGroup();
+  const chips = '<div class="vchips" role="tablist" aria-label="Wörter auswählen"><button class="vchip test' + (vpage === -1 ? " on" : "") + '" data-vpage="-1">Für den Test: S. 228 bis 231</button><button class="vchip' + (vpage === 0 ? " on" : "") + '" data-vpage="0">Alle Wörter: S. 228 bis 233</button></div>';
+  const seg = (n, cls) => n ? '<i class="' + cls + '" style="flex:' + n + '"></i>' : "";
+  let head, sub, btn;
+  if (st.due) { head = st.due + (st.due === 1 ? " Wort ist" : " Wörter sind") + " heute zum Wiederholen dran."; sub = "Erst wiederholen, dann ein neues Päckchen."; btn = '<button class="btn" data-start="vok">Wiederholen' + ic("right") + "</button>"; }
+  else if (ng) { head = "Nächstes Päckchen: " + ng.name; sub = ng.words.length + " Wörter. Du siehst immer vier neue Wörter an und wirst gleich danach abgefragt. Ab morgen schreibst du sie in beide Richtungen."; btn = '<button class="btn" data-vgroup="' + ng.i + '">Päckchen lernen' + ic("right") + "</button>"; }
+  else { head = "Für heute alles wiederholt."; sub = "Morgen sind wieder Wörter dran. Bis dahin kannst du den Probetest machen."; btn = '<button class="btn" data-start="vtest">Probetest' + ic("right") + "</button>"; }
+  const dot = w => { const b = vbox(w); return '<i class="vd ' + (!b ? "n" : b >= VSURE ? "s" : "l") + '"></i>'; };
+  const cards = vgroupsShown().map(g => { const s2 = vstats(g.words), pages = [...new Set(g.words.map(w => w[0]))].sort().join(", ");
+    const state = s2.sicher === s2.all ? '<span class="pill ok">alle sicher</span>' : s2.due ? '<span class="pill due">' + s2.due + " fällig</span>" : s2.neu === s2.all ? '<span class="pill">neu</span>' : s2.neu ? '<span class="pill">' + s2.neu + " neu</span>" : '<span class="pill">im Lernen</span>';
+    return '<button class="pk' + (ng && ng.i === g.i && !st.due ? " next" : "") + '" data-vgroup="' + g.i + '"><span class="pkh"><b>' + esc(g.name) + "</b>" + state + '</span><span class="pkd">' + g.words.map(dot).join("") + '</span><small>' + g.words.length + " Wörter, S. " + pages + "</small></button>"; }).join("");
+  const list = vgroupsShown().map(g => '<tr class="vgh"><td colspan="3">' + esc(g.name) + "</td></tr>" + g.words.map(w => { const b = vbox(w); const cls = !b ? "n" : b >= VSURE ? "s" : "l";
+    return '<tr><td><span class="vd ' + cls + '"></span></td><td class="ve">' + esc(w[1]) + (w[4] ? "<small>" + esc(w[4]) + "</small>" : "") + "</td><td>" + esc(w[2]) + "</td></tr>"; }).join("")).join("");
+  return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Vokabeltrainer</h2></div>'
+    + '<section class="hero"><div><span class="eyebrow">Vokabeltest ' + VTEST_WHEN + '</span><h2>' + head + "</h2><p>" + sub + '</p></div><div class="hbtns">' + btn + '<button class="btn ghostw" data-start="vtest">' + ic("clip") + "Probetest</button></div></section>"
+    + chips
+    + '<p class="foot">Sicher ist ein Wort, wenn du es an verschiedenen Tagen in beide Richtungen richtig geschrieben hast: Deutsch nach Englisch und Englisch nach Deutsch. Insgesamt: ' + all.sicher + " von " + all.all + " Wörtern sicher.</p></div>"
+    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lernpäckchen nach Themen</span><h2>' + st.sicher + " von " + st.all + ' Wörtern sicher</h2></div><div class="vleg"><span><span class="vd s"></span>sicher</span><span><span class="vd l"></span>im Lernen</span><span><span class="vd n"></span>neu</span></div></div>'
+    + '<div class="vbar">' + seg(st.sicher, "s") + seg(st.lern, "l") + seg(st.neu, "n") + '</div><div class="pks">' + cards + "</div></section>"
+    + '<details class="vlist"><summary>Alle Wörter nachschlagen (' + st.all + ')</summary><div class="tw"><table class="vt">' + list + "</table></div></details></div>";
+}
+
+
+/* ---------- Schreiben: Blogpost (Aufbau nach der Checkliste der Lehrerin) ---------- */
+const BPARTS = ["Überschrift", "Erster Satz", "Argument", "Letzter Satz"];
+const BPWHY = {
+  "Überschrift": "Die Überschrift ist kurz und macht neugierig, oft als Frage oder Ausruf.",
+  "Erster Satz": "Im ersten Satz sagst du sofort deine Meinung.",
+  "Argument": "Argumente begründen deine Meinung, mit Gründen und Beispielen.",
+  "Letzter Satz": "Der letzte Satz fasst zusammen oder ruft zu etwas auf. Er soll im Kopf bleiben."
+};
+const BP = [
+["Longer breaks? Yes, please!","Überschrift"],
+["A school without a café? Not with us!","Überschrift"],
+["Why our town needs a skate park","Überschrift"],
+["Phones at school: friend or enemy?","Überschrift"],
+["In my opinion, our school really needs longer breaks.","Erster Satz"],
+["I'm sure that a school café would make everybody happier.","Erster Satz"],
+["I really think that homework at the weekend is a bad idea.","Erster Satz"],
+["First of all, students can't concentrate after three lessons without a real break.","Argument"],
+["Another reason is that a café would be a place where students from different classes meet.","Argument"],
+["What's more, a skate park would give teenagers a safe place to meet.","Argument"],
+["For example, at my cousin's school the café is open all day.","Argument"],
+["That's why the school should change the timetable.","Letzter Satz"],
+["So let's ask the head teacher together!","Letzter Satz"],
+["Believe me, you won't regret it!","Letzter Satz"]
+].map(([s, a]) => [s, [a].concat(BPARTS.filter(x => x !== a)), BPWHY[a]]);
+const PH = [
+["___, our school needs a café.",["In my opinion","For example","Another reason is"],"Mit In my opinion sagst du deine Meinung. Das gehört an den Anfang."],
+["___ we can't concentrate without a real break.",["First of all,","So let's","That's why I"],"First of all leitet das erste Argument ein."],
+["___ that a café would bring students together.",["Another reason is","So let's","In my opinion,"],"Another reason is that leitet ein weiteres Argument ein."],
+["___, the café at my cousin's school sells healthy snacks.",["For example","So let's","Another reason is"],"For example kündigt ein Beispiel an."],
+["Students are tired and hungry. ___ we need longer breaks.",["That's why","For example,","Another reason is"],"That's why zieht eine Folgerung aus dem Satz davor."],
+["___ ask the head teacher together!",["So let's","That's why","I really think"],"So let's ist ein Aufruf zum Schluss: Lasst uns ..."],
+["___, you will love it!",["Believe me","Another reason is","First of all"],"Believe me passt in den letzten Satz und bleibt im Kopf."],
+["___, a café would also be a quiet place to do homework.",["What's more","So let's","Homework? No"],"What's more heißt außerdem und leitet ein weiteres Argument ein."],
+["I'm sure ___ a café is a great idea.",["that","because","so"],"Nach I'm sure folgt that: I'm sure that ..."],
+["Another reason ___ that the food at school is boring.",["is","are","be"],"Another reason ist Einzahl, also is."],
+["In ___ opinion, homework is important.",["my","mine","me"],"Es heißt in my opinion."],
+["First ___ all, we need more time to relax.",["of","from","at"],"Es heißt first of all."]
+];
+
+/* ---------- Lesen: eigene Texte im Stil der Unit ---------- */
+const RD = {
+rd1: {title:"A new life in Cody", text:[
+"Hi, I'm Maya and I'm 14. My family and I have been living in Cody, Wyoming, for three years now. Before that, we lived in Chicago. Life here is very different: there are no crowded streets, but there is a lot of wildlife.",
+"Last weekend my dad and I went on a horseback ride along a trail near the river. We saw two bison and an elk! On Saturday evening we went to the rodeo. In summer it takes place every night, and visitors from all over the world come to watch.",
+"My little brother has been asking for a cowboy hat since the rodeo, so Mum finally bought him one. In winter it can be icy and very cold here. That's why I prefer the summer. Personally, I don't miss Chicago at all."],
+qs:[
+["How long has Maya been living in Cody?",["For three years","Since she was born","For fourteen years"],"Absatz 1: for three years now."],
+["Where did Maya's family live before?",["In Chicago","In Texas","Near the river"],"Absatz 1: Before that, we lived in Chicago."],
+["What did Maya and her dad see on their horseback ride?",["Two bison and an elk","A grizzly bear","A group of visitors"],"Absatz 2: We saw two bison and an elk!"],
+["What has Maya's brother been asking for?",["A cowboy hat","A horse","A trip to the rodeo"],"Absatz 3: asking for a cowboy hat."],
+["Why does Maya prefer the summer?",["Because the winter is icy and very cold","Because there is no school","Because there are fewer visitors"],"Absatz 3: In winter it can be icy and very cold here. That's why I prefer the summer."]]},
+rd2: {title:"Thanksgiving? Best holiday ever!", text:[
+"I really think Thanksgiving is the best holiday of the year. First of all, the whole family comes together. My aunt and my cousins have been travelling from Texas since Tuesday, and they will arrive tonight.",
+"Another reason is the food. Grandma has been cooking all morning: turkey, corn and, of course, pumpkin pie. What's more, after dinner we always watch football together.",
+"But there is one thing I don't like: Black Friday. On the day after Thanksgiving, the shops are so full that you can hardly move. Last year my mum waited in line for two hours to buy a new TV. That's why I stay at home on Friday. So if you ask me: enjoy the food, enjoy your family and forget the shopping! (Jake, 13)"],
+qs:[
+["What does Jake think about Thanksgiving?",["It is the best holiday of the year","It is boring","Christmas is better"],"Absatz 1, erster Satz: Jake sagt sofort seine Meinung, wie in einem Blogpost."],
+["Where are Jake's aunt and cousins coming from?",["From Texas","From Chicago","From Wyoming"],"Absatz 1: travelling from Texas since Tuesday."],
+["Who has been cooking all morning?",["His grandma","His mum","His aunt"],"Absatz 2: Grandma has been cooking all morning."],
+["What does Jake not like?",["Black Friday","Football","Pumpkin pie"],"Absatz 3: one thing I don't like: Black Friday."],
+["How long did Jake's mum wait in line last year?",["For two hours","All morning","Since Tuesday"],"Absatz 3: waited in line for two hours."]]}
+};
+const qRD = (id, x) => ({t:"rd", rid:id, s:x[0], a:x[1][0], opts:shuffle(x[1]), why:x[2]});
+const backOf = id => ["vok","vtest"].includes(id) ? "vocab" : ["bp","ph","fix"].includes(id) ? "writing" : ["rd1","rd2"].includes(id) ? "reading" : "gram";
+const WPATH = ["bp","ph","fix"], RPATH = ["rd1","rd2"];
+const starsOf = list => list.reduce((a, id) => a + (S.stars[id] || 0), 0);
+
+function writingView() {
+  const ex2 = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti(MI[id], (S.stars[id] || 0) === 3, "tw2") + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + m.n + " Aufgaben</small></span></button>"; };
+  const step = (n, t, d, ph) => '<div class="bps"><span class="sn">' + n + '</span><div><b>' + t + "</b><p>" + d + '</p><p class="bpp">' + ph + "</p></div></div>";
+  return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Schreiben</h2></div>'
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">So ist ein Blogpost aufgebaut</span><h2>Vier Teile</h2></div></div>'
+    + step(1, "Überschrift", "Kurz und neugierig machend, oft als Frage oder Ausruf.", "Longer breaks? Yes, please!")
+    + step(2, "Erster Satz", "Sag sofort deine Meinung.", "In my opinion, ... · I'm sure that ... · I really think ...")
+    + step(3, "Argumente", "Überzeuge mit Gründen und Beispielen.", "First of all, ... · Another reason is ... · What's more, ... · For example, ...")
+    + step(4, "Letzter Satz", "Ein Schluss, der im Kopf bleibt.", "That's why ... · So let's ...! · Believe me, ...")
+    + '</section><p class="foot">Aus der Checkliste: WB S. 37, E3.</p></div>'
+    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Üben</span><h2>Aufbau und Wendungen</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(WPATH) / 9 * 100) + '%"></i></div><span>' + starsOf(WPATH) + ' von 9 Sternen</span></div></div>'
+    + WPATH.map(ex2).join("") + "</section>"
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Auf Papier</span><h2>Einen Blogpost schreiben</h2></div></div>'
+    + '<p class="foot">Das wichtigste Training für die Arbeit findet auf Papier statt, weil der Schreibteil die meisten Punkte bringt. Nimm dir 30 Minuten und eines dieser Themen:</p>'
+    + '<ul class="wl"><li>Why our school needs longer breaks</li><li>Phones at school: yes or no?</li><li>Thanksgiving or Christmas: which holiday is better?</li><li>Should students have homework at the weekend?</li></ul>'
+    + '<p class="foot"><b>Danach abhaken:</b> Überschrift da? Meinung im ersten Satz? Mindestens drei Argumente mit First of all, Another reason, What\'s more? Ein Beispiel mit For example? Ein starker letzter Satz? Kritik begründet mit because? Jeden Punkt der Aufgabe erledigt?</p></section></div>';
+}
+function readingView() {
+  const ex2 = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti("open", (S.stars[id] || 0) === 3, "tg") + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + m.n + " Fragen</small></span></button>"; };
+  return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Lesen</h2></div>'
+    + '<section class="hero"><div><span class="eyebrow">Tipp der Lehrerin</span><h2>Erst die Aufgaben lesen, dann den Text.</h2><p>So weißt du, wonach du suchst. Die Antworten stehen meist in der Reihenfolge der Fragen im Text.</p></div></section>'
+    + '<p class="foot">Aus der Checkliste: WB S. 37, E4 und WB S. 34, Aufgabe 4.</p></div>'
+    + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lesetexte</span><h2>Zwei Texte zum Üben</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(starsOf(RPATH) / 6 * 100) + '%"></i></div><span>' + starsOf(RPATH) + ' von 6 Sternen</span></div></div>'
+    + RPATH.map(ex2).join("") + '</section><p class="foot">Die Texte sind für diese App geschrieben, im Stil von Unit 2. Text 2 ist selbst ein Blogpost: Achte beim Lesen auf Überschrift, ersten Satz, Argumente und Schluss.</p></div>';
+}
+
+/* ---------- Grundgerüst ---------- */
+const KEY = "englisch-trainer-v1";
+let S = {xp:0, stars:{}, daily:{}, best:0};
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const MODES = [
+  {id:"sf",   name:"Since oder for?",        desc:"Du tippst das passende Wort an.", n:12},
+  {id:"mc",   name:"Simple oder continuous?", desc:"Du wählst aus drei Formen die richtige. Nach jeder Antwort steht die Erklärung.", n:10},
+  {id:"vf",   name:"Verbformen schreiben",    desc:"Du schreibst die ing-Form und die 3. Form, zum Beispiel taking und taken.", n:12},
+  {id:"type", name:"Lücken füllen",           desc:"Du schreibst die richtige Form selbst in den Satz, wie in der Arbeit.", n:8},
+  {id:"build",name:"Sätze bauen",             desc:"Du setzt aus Wörtern den englischen Satz zu einem deutschen zusammen.", n:6},
+  {id:"write",name:"Ganze Sätze schreiben",   desc:"Aus Stichworten wird ein Satz. Du entscheidest selbst, welche Form passt.", n:6},
+  {id:"test", name:"Grammatik-Test",          desc:"Nur Grammatik, gemischt und ohne Hilfe. Die Auswertung mit allen Fehlern kommt am Ende.", n:16},
+  {id:"vok",  name:"Vokabeltrainer",          desc:"Wörter aus Unit 2 Wyoming. Fällige und neue Wörter zuerst.", n:12},
+  {id:"vtest",name:"Vokabel-Probetest",       desc:"Wie im echten Test: 10 Wörter Deutsch nach Englisch, 10 Englisch nach Deutsch. Ohne Hilfe, Auswertung am Ende.", n:20},
+  {id:"bp",   name:"Blogpost aufbauen",       desc:"Zu welchem der vier Teile gehört der Satz?", n:10},
+  {id:"ph",   name:"Die passende Wendung",    desc:"Welche Wendung passt in die Lücke?", n:10},
+  {id:"rd1",  name:"Text 1: A new life in Cody", desc:"Ein Mädchen erzählt von ihrem Leben in Wyoming.", n:5},
+  {id:"rd2",  name:"Text 2: Thanksgiving? Best holiday ever!", desc:"Ein Blogpost mit Meinung, Argumenten und Schluss.", n:5},
+  {id:"warm", name:"Indirekte Rede",          desc:"Was jemand gesagt, gefragt oder verlangt hat. Die Zeit rückt einen Schritt zurück.", n:8},
+  {id:"fix",  name:"Schreibfehler vermeiden", desc:"Sätze aus deiner letzten E-Mail. Du wählst die richtige Fassung.", n:8}
+];
+const PATH = ["sf","mc","vf","type","build","write"];
+const STARMAX = (PATH.length + 1) * 3;
+function nextStep() {
+  if (!S.seen) return {attr:'data-view="sheet"', name:"Regeln lesen", desc:"Lies zuerst die Regeln zu Thema 1. Das dauert zwei Minuten, danach geht es ans Üben.", btn:"Regeln öffnen"};
+  const id = PATH.concat("test").find(i => (S.stars[i] || 0) < 3);
+  const m = MODES.find(m => m.id === (id || "test"));
+  return {id:m.id, attr:'data-start="' + m.id + '"', name:m.name, desc:id ? m.desc : "Alle Übungen haben drei Sterne. Spiel die Probearbeit noch einmal, damit es so bleibt.", btn:"Starten"};
+}
+const RANKS = [[0,"Starter"],[200,"Rookie"],[500,"Profi"],[1000,"Champion"],[2000,"Legende"]];
+const app = document.getElementById("app");
+let view = "hub", R = null, resetAsk = false;
+const dk = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function streakDays() {
+  const d = new Date(); let n = 0;
+  if (!S.daily[dk(d)]) d.setDate(d.getDate() - 1);
+  while (S.daily[dk(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+const IC = {
+  chat:'<path d="M4 5h16v11H10l-6 4z"/><path d="M8 9h8M8 12h5"/>',
+  math:'<path d="M5 7h5M7.5 4.5v5M14 7h5M5.5 15.5l4 4M9.5 15.5l-4 4M14 16h5M14 19h5"/>',
+  book:'<path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  fork:'<path d="M12 20v-6M12 14L6.5 8.5V4M12 14l5.5-5.5V4"/>',
+  pencil:'<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  input:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h4M15 10v4"/>',
+  blocks:'<path d="M4 14h7v6H4zM13 14h7v6h-7zM8.5 5h7v6h-7z"/>',
+  clip:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 13l2 2 4-4"/>',
+  quote:'<path d="M6 14c0-4 1-6 4-7M14 14c0-4 1-6 4-7"/><circle cx="7.5" cy="15.5" r="1.8" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/>',
+  spell:'<path d="M3 15l4-9 4 9M4.5 12h5M13.5 14.5l2.5 2.5L21 11.5"/>',
+  open:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',
+  flame:'<path d="M12 3c1 3.5 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-1.6.7-2.8 1.6-3.7.3 1.3 1 2 1.700 2.2C10.600 8.5 10.5 6 12 3z"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5c0 3 1.5 4 3 4M16 6h3c0 3-1.5 4-3 4M12 13v4M9 20h6"/>',
+  star:'<path d="M12 3.5l2.6 5.5 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.800l5.9-.8z"/>',
+  bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+const ic = (n, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + "</svg>";
+IC.sound = '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
+IC.cards = '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/>';
+IC.lines = '<path d="M5 7h14M5 12h14M5 17h9"/>';
+const MI = {bp:"lines", ph:"quote", rd1:"open", rd2:"open", vok:"cards", sf:"clock", mc:"fork", vf:"pencil", type:"input", build:"blocks", write:"lines", test:"clip", warm:"quote", fix:"spell"};
+const QI = {rd:"open", vmc:"cards", vty:"pencil", vtd:"pencil", sf:"clock", mc:"fork", type:"input", build:"blocks", write:"lines"};
+const ti = (icon, done, cls) => '<span class="ti ' + cls + '">' + ic(icon) + (done ? '<span class="badge">' + ic("check") + "</span>" : "") + "</span>";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const take = (a, n) => shuffle(a).slice(0, n);
+const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/[.?!,]+$/g, "").replace(/\s+/g, " ").trim();
+const stars = n => '<span class="stars" aria-label="' + (n||0) + ' von 3 Sternen">' + [1,2,3].map(i => ic("star", i <= (n||0) ? "f" : "")).join("") + "</span>";
+const cap = (s, a) => s.startsWith("___") ? a.charAt(0).toUpperCase() + a.slice(1) : a;
+const fill = (s, html) => esc(s).replace("___", html);
+
+const hk = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const ikey = (pre, x) => pre + hk(x[0] + "|" + (typeof x[1] === "string" ? x[1] : ""));
+// Auswahl: zuletzt falsch zuerst, dann neu, dann einmal richtig, zuletzt sicher (zweimal richtig)
+function sel(pool, n, pre, f) {
+  const it = S.it || {};
+  const pr = x => { const v = it[ikey(pre, x)]; return v === 0 ? 0 : v === undefined ? 1 : v === 1 ? 2 : 3; };
+  return shuffle(shuffle(pool).map(x => [pr(x), x]).sort((a, b) => a[0] - b[0]).slice(0, n)).map(a => Object.assign(f(a[1]), {key: ikey(pre, a[1])}));
+}
+const qWR = x => ({t:"write", p:x[0], ans:x[1], why:x[2]});
+const POOLS = {sf:[[SF,"sf"]], mc:[[MC,"mc"]], vf:[[VF,"vf"]], type:[[TY,"ty"]], build:[[BU,"bu"]], write:[[WR,"wr"]], fix:[[FIX,"fx"]], warm:[[WMC,"wm"],[WTY,"wt"],[WBU,"wb"]]};
+function sure(id) {
+  const ps = POOLS[id]; if (!ps) return null;
+  const it = S.it || {}; let a = 0, b = 0;
+  ps.forEach(([pool, pre]) => pool.forEach(x => { b++; if (it[ikey(pre, x)] >= 1) a++; }));
+  return [a, b];
+}
+const qSF = x => ({t:"sf", s:x[0], a:x[1]});
+const qMC = x => ({t:"mc", s:x[0], a:x[1][0], opts:shuffle(x[1]), why:x[2]});
+const qTY = x => ({t:"type", s:x[0], verb:x[1], ans:x[2], why:x[3]});
+const qBU = x => ({t:"build", de:x[0], en:x[1], extra:x[2], why:x[3]});
+
+function start(id) {
+  const m = MODES.find(m => m.id === id);
+  let qs;
+  if (id === "sf") qs = sel(SF, m.n, "sf", qSF);
+  else if (id === "mc") qs = sel(MC, m.n, "mc", qMC);
+  else if (id === "type") qs = sel(TY, m.n, "ty", qTY);
+  else if (id === "build") qs = sel(BU, m.n, "bu", qBU);
+  else if (id === "write") qs = sel(WR, m.n, "wr", qWR);
+  else if (id === "vf") qs = sel(VF, m.n, "vf", qTY);
+  else if (id === "fix") qs = sel(FIX, m.n, "fx", qMC);
+  else if (id === "bp") qs = sel(BP, m.n, "bp", qMC);
+  else if (id === "ph") qs = sel(PH, m.n, "ph", qMC);
+  else if (id === "rd1" || id === "rd2") qs = RD[id].qs.map(x => qRD(id, x));
+  else if (id === "vok") { R_group = null; qs = vselect(m.n); vgroup = null; }
+  else if (id === "vtest") { const ws = shuffle(vpool()).slice(0, m.n), half = Math.ceil(ws.length / 2), wy = w => "Seite " + w[0] + (w[4] ? ". Formen: " + w[4] + "." : ".");
+    qs = ws.slice(0, half).map(w => ({t:"vty", w, de:w[2], why:wy(w)})).concat(ws.slice(half).map(w => ({t:"vtd", w, en:w[1], why:wy(w)}))); }
+  else if (id === "warm") qs = shuffle([].concat(sel(WMC, 5, "wm", qMC), sel(WTY, 2, "wt", qTY), sel(WBU, 1, "wb", qBU)));
+  else qs = shuffle([].concat(sel(SF,3,"sf",qSF), sel(MC,4,"mc",qMC), sel(TY,3,"ty",qTY), sel(BU,2,"bu",qBU), sel(VF,2,"vf",qTY), sel(WR,2,"wr",qWR)));
+  R = {id, name:(id === "vok" && R_group ? R_group.name : m.name), qs, n:qs.filter(q => q.t !== "vin").length, i:0, first:0, streak:0, xp:0, log:[], deferred:id === "test" || id === "vtest", fb:null};
+  prep(); view = "play"; render();
+}
+function prep() {
+  const q = R.qs[R.i];
+  R.fb = null; R.given = ""; R.t0 = Date.now();
+  if (q.t === "build") {
+    R.tiles = shuffle(q.en.split(" ").concat(q.extra)).map((w, i) => ({id:i, w}));
+    R.pick = [];
+  }
+}
+function answer(ok, given, right, why) {
+  const q = R.qs[R.i];
+  if (ok) R.streak++; else R.streak = 0;
+  { const k = dk(new Date()); if (!S.secs) S.secs = {}; S.secs[k] = (S.secs[k] || 0) + Math.min(45, Math.max(2, Math.round((Date.now() - R.t0) / 1000))); }
+  if (!q.retry) {
+    if (ok) { R.first++; R.xp += R.deferred ? 15 : 10 + Math.min(R.streak, 5) * 2; }
+    R.log.push({ok, given, right, why});
+    if (q.w) { if (!S.vday) S.vday = {}; S.vday[dk(new Date())] = (S.vday[dk(new Date())] || 0) + 1; }
+    if (q.w) { const was = vbox(q.w) >= VSURE; vupdate(q.w, ok); if (vbox(q.w) >= VSURE && !was) R.gain = (R.gain || 0) + 1; }
+    if (q.key) { if (!S.it) S.it = {}; const was = S.it[q.key] >= 1; S.it[q.key] = ok ? Math.min(2, (S.it[q.key] || 0) + 1) : 0; if (ok && !was) R.gain = (R.gain || 0) + 1; }
+    const k = dk(new Date()); S.daily[k] = (S.daily[k] || 0) + 1; if (!S.ok) S.ok = {}; if (ok) S.ok[k] = (S.ok[k] || 0) + 1; S.best = Math.max(S.best || 0, R.streak); save();
+    if (!ok && !R.deferred) R.qs.push(Object.assign({}, q, {retry:true, opts:q.opts ? shuffle(q.opts) : undefined}));
+  }
+  if (R.deferred) return next();
+  R.fb = {ok, right, why, given, near: R.near}; R.near = false; render();
+}
+function next() {
+  R.i++;
+  if (R.i >= R.qs.length) return finish();
+  prep(); render();
+}
+function finish() {
+  const pct = R.first / R.n;
+  R.pct = pct; R.st = pct >= .9 ? 3 : pct >= .7 ? 2 : pct >= .5 ? 1 : 0;
+  S.xp += R.xp; S.stars[R.id] = Math.max(S.stars[R.id] || 0, R.st); save();
+  view = "result"; render();
+}
+
+/* ---------- Ansichten ---------- */
+function hub() {
+  const now = new Date(), k = dk(now), secs = (S.secs || {})[k] || 0, played = (S.daily[k] || 0) > 0;
+  const st = streakDays(), ns = engNext();
+  const t = new Date(); t.setHours(0,0,0,0);
+  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
+  const goal = days >= 0 && days <= 14 ? 15 : 10, pct = Math.min(1, secs / (goal * 60)), done = Math.floor(secs / 60), left = Math.ceil((goal * 60 - secs) / 60);
+  const got = PATH.concat("test").reduce((a, id) => a + (S.stars[id] || 0), 0);
+  const all = MODES.reduce((a, m) => a + (S.stars[m.id] || 0), 0);
+  let ri = 0; RANKS.forEach((r, i) => { if (S.xp >= r[0]) ri = i; });
+  const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const week = ["Mo","Di","Mi","Do","Fr","Sa","So"].map((n, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const on = S.daily[dk(d)] > 0, td = dk(d) === k;
+    return '<div class="wd' + (on ? " on" : "") + (td ? " td" : "") + '"><i>' + (on ? ic("check") : "") + "</i><span>" + n + "</span></div>"; }).join("");
+  const head = left <= 0 ? "Geschafft für heute. Alles ab jetzt ist Bonus." : secs > 0 ? "Noch " + left + (left === 1 ? " Minute" : " Minuten") + " für heute." : goal + " Minuten heute, dann bist du durch.";
+  const chip = st > 0 ? "<b>" + st + "</b> " + (st === 1 ? "Tag" : "Tage") + " in Folge" + (played ? "" : ", heute noch offen") : "Starte heute deine Serie";
+  const C = 2 * Math.PI * 52;
+  const exam = days > 1 ? "Arbeit am 7. Dezember, noch " + days + " Tage" : days === 1 ? "Arbeit morgen" : days === 0 ? "Arbeit heute" : "Unit 2";
+  const soon = (mono, name, cls) => '<div class="subj soon"><span class="mono ' + cls + '">' + mono + "</span><div><b>" + name + "</b><span>kommt bald</span></div></div>";
+  return '<header class="bar"><span class="logo">Lottas Lernapp</span><span class="barr"><button class="chip link" data-view="time">' + ic("clock") + '<span>Lernzeit</span></button><span class="chip' + (st > 0 ? " hot" : "") + '">' + ic("flame") + "<span>" + chip + "</span></span>" + "</span></header>"
+    + '<section class="today"><div class="tl"><span class="eyebrow">Hi Lotta</span><h1>' + head + '</h1><button class="btn" ' + ns.attr + ">" + (ns.attr.indexOf("sheet") > -1 ? "Los geht's: Regeln lesen" : "Weiter: " + ns.name) + ic("right") + '</button><span class="hint">Englisch, ' + ns.area + (goal === 15 ? ". Bis zur Arbeit sind es 15 statt 10 Minuten am Tag." : "") + '</span></div>'
+    + '<div class="tr"><div class="ring" role="img" aria-label="' + done + " von " + goal + ' Minuten heute"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rf" stroke-dasharray="' + (pct * C).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 60 60)"/></svg><div><b>' + done + "</b><span>von " + goal + " Min.</span></div></div>"
+    + '<div class="week">' + week + "</div></div></section>"
+    + '<h2 class="sec">Deine Fächer</h2>'
+    + '<button class="subj main" data-view="home"><span class="mono en">' + ic("chat") + '</span><div class="si"><b>Englisch</b><span>Vokabeltest ' + VTEST_WHEN + ", " + exam.charAt(0).toLowerCase() + exam.slice(1) + '</span><div class="bar2"><i style="width:' + Math.round(got / STARMAX * 100) + '%"></i></div><small>Vokabeltrainer und Grammatiktrainer</small></div><span class="go">Öffnen' + ic("right") + '</span></button>'
+    + '<div class="soons">' + soon(ic("math"), "Mathe", "ma") + soon(ic("book"), "Deutsch", "de") + soon(ic("plus"), "Noch ein Fach", "pl") + "</div>"
+    + '<div class="stats"><div class="stat"><span class="sico o">' + ic("trophy") + '</span><b>' + S.xp + "</b><span>Punkte, Rang " + RANKS[ri][1] + '</span></div><div class="stat"><span class="sico b">' + ic("star") + '</span><b>' + all + '<small> / ' + MODES.length * 3 + '</small></b><span>Sterne gesammelt</span></div><div class="stat"><span class="sico g">' + ic("bolt") + '</span><b>' + (S.best || 0) + "</b><span>richtig am Stück, dein Rekord</span></div></div>";
+}
+
+function timeView() {
+  const secs = S.secs || {}, okc = S.ok || {}, t = new Date(); t.setHours(0,0,0,0);
+  const exam = Math.round((new Date(2026, 11, 7) - t) / 864e5), goal = exam >= 0 && exam <= 14 ? 15 : 10;
+  const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); const k = dk(d); days.push({d, k, min: Math.round((secs[k] || 0) / 60), n: S.daily[k] || 0, ok: okc[k]}); }
+  const max = Math.max(goal, ...days.map(x => x.min));
+  const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const week = days.filter(x => x.d >= mon).reduce((a, x) => a + x.min, 0);
+  const total = Math.round(Object.values(secs).reduce((a, b) => a + b, 0) / 60);
+  const nDays = Object.keys(S.daily).filter(k => S.daily[k] > 0).length;
+  const fmt = m => m >= 60 ? Math.floor(m / 60) + " Std. " + (m % 60) + " Min." : m + " Min.";
+  const bars = days.map((x, i) => '<div class="bc' + (i === 13 ? " td" : "") + '"><span class="bv">' + (x.min || "") + '</span><i style="height:' + Math.round(x.min / max * 100) + '%"></i><span class="bl">' + WD[x.d.getDay()] + "<br>" + x.d.getDate() + ".</span></div>").join("");
+  const rows = days.filter(x => x.n > 0).reverse().map(x => "<tr><td>" + WD[x.d.getDay()] + ", " + x.d.getDate() + "." + (x.d.getMonth() + 1) + ".</td><td>" + x.min + " Min.</td><td>" + x.n + " Aufgaben</td><td>" + (x.ok === undefined ? "ohne Angabe" : Math.round(x.ok / x.n * 100) + " % richtig") + "</td><td>" + (x.min >= goal ? '<span class="pill ok">Ziel erreicht</span>' : x.k === dk(t) ? '<span class="pill">Tag läuft noch</span>' : '<span class="pill">unter dem Ziel</span>') + "</td></tr>").join("");
+  return '<div class="bar-top"><button class="quit" data-view="hub" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Lernzeit</h2></div>'
+    + '<div class="stats"><div class="stat"><span class="sico k">' + ic("clock") + "</span><b>" + fmt(week) + '</b><span>diese Woche</span></div><div class="stat"><span class="sico o">' + ic("cal") + "</span><b>" + nDays + '</b><span>' + (nDays === 1 ? "Lerntag" : "Lerntage") + ' insgesamt</span></div><div class="stat"><span class="sico g">' + ic("bolt") + "</span><b>" + fmt(total) + "</b><span>insgesamt geübt</span></div></div>"
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Die letzten 14 Tage</span><h2>Minuten pro Tag</h2></div><span class="foot">Tagesziel zurzeit: ' + goal + ' Minuten</span></div><div class="chart" role="img" aria-label="Minuten pro Tag in den letzten 14 Tagen">' + bars + "</div></section>"
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Im Einzelnen</span><h2>Tage mit Übung</h2></div></div>' + (rows ? '<div class="tw"><table class="tt">' + rows + "</table></div>" : '<p class="foot">Noch keine Übung in den letzten 14 Tagen.</p>') + "</section>"
+    + '<p class="foot">Gezählt wird nur die Zeit in den Übungen, höchstens 45 Sekunden pro Aufgabe. Lesen der Regeln und Pausen zählen nicht mit. Die Daten liegen nur auf diesem Gerät.</p>'
+    + (resetAsk ? '<section class="theme side"><div class="th"><div><span class="eyebrow">Zurücksetzen</span><h2>Wirklich alles löschen?</h2></div></div><p class="foot">Sterne, sichere Sätze, Punkte, Lernzeit und Serie auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn danger" data-reset="yes">Ja, alles löschen</button><button class="btn ghost" data-reset="no">Abbrechen</button></div></section>'
+      : '<div><button class="btn ghost small" data-reset="ask">Spielstand zurücksetzen</button></div>');
+}
+
+const VTEST_WHEN = "nächste Woche";
+function engNext() {
+  const v = vstats(vtestPool()), done = (S.vday || {})[dk(new Date())] || 0;
+  const sv = vpage; vpage = -1; const ng = nextGroup(); vpage = sv;
+  if (v.due && done < 24) return {attr:'data-start="vok"', name:"Vokabeln wiederholen", desc:v.due + " Wörter sind heute fällig. Der Vokabeltest kommt zuerst, darum starten wir hier.", btn:"Starten", area:"Vokabeln"};
+  if (ng && done < 24) return {attr:'data-vgroup="' + ng.i + '"', name:"Päckchen: " + ng.name, desc:ng.words.length + " neue Wörter für den Vokabeltest. Du siehst immer vier an und wirst gleich danach abgefragt.", btn:"Starten", area:"Vokabeln"};
+  const ns = nextStep();
+  return Object.assign({}, ns, {area:"Grammatik", desc:(done ? "Vokabeln für heute erledigt. " : "") + ns.desc});
+}
+function home() {
+  const t = new Date(); t.setHours(0,0,0,0);
+  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
+  const v = vstats(vtestPool()), got = PATH.concat("test").reduce((a, id) => a + (S.stars[id] || 0), 0), en = engNext();
+  const card = (n, view, icon, cls, title, line, val, max, sub) => '<button class="tcard" data-view="' + view + '"><div class="tch"><span class="ti ' + cls + '">' + ic(icon) + '</span><span class="pn ' + cls + '">' + n + "</span></div><h3>" + title + "</h3><p>" + line + '</p><div class="bar2"><i style="width:' + Math.round(val / max * 100) + '%"></i></div><small>' + sub + "</small></button>";
+  return '<header class="top"><div><button class="back" data-view="hub">' + ic("left") + 'Start</button><h1>Englisch</h1><p>Test 2 am 7. Dezember' + (days > 0 ? ", noch " + days + (days === 1 ? " Tag" : " Tage") : "") + ". Vier Teile, wie auf der Checkliste.</p></div></header>"
+    + '<section class="hero"><div><span class="eyebrow">Als Nächstes: ' + en.area + "</span><h2>" + en.name + "</h2><p>" + en.desc + '</p></div><button class="btn" ' + en.attr + ">" + en.btn + ic("right") + "</button></section>"
+    + '<div class="tcards four">'
+    + card(1, "writing", "lines", "tw2", "Writing", "Blogpost: Aufbau, Wendungen, Schreibfehler.", starsOf(WPATH), 9, starsOf(WPATH) + " von 9 Sternen")
+    + card(2, "vocab", "cards", "tb", "Vocabulary", v.due ? v.due + " Wörter heute fällig." : v.neu ? v.neu + " Wörter noch neu." : "Für heute alles wiederholt.", v.sicher, v.all, v.sicher + " von " + v.all + " Wörtern sicher")
+    + card(3, "reading", "open", "tg", "Reading", "Zwei Texte mit Fragen, erst die Fragen lesen.", starsOf(RPATH), 6, starsOf(RPATH) + " von 6 Sternen")
+    + card(4, "gram", "fork", "tv", "Grammar", "Present perfect continuous, since und for.", got, STARMAX, got + " von " + STARMAX + " Sternen")
+    + "</div>";
+}
+function gramView() {
+  const t = new Date(); t.setHours(0,0,0,0);
+  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
+  const count = days > 1 ? '<div class="count">' + ic("cal") + '<b>' + days + '</b><span>Tage bis zur Arbeit</span></div>'
+    : days === 1 ? '<div class="count"><b>1</b><span>Tag bis zur Arbeit</span></div>'
+    : days === 0 ? '<div class="count"><b>Heute</b><span>ist die Arbeit</span></div>' : "";
+  let ri = 0; RANKS.forEach((r, i) => { if (S.xp >= r[0]) ri = i; });
+  const nextR = RANKS[ri + 1];
+  const ns = nextStep();
+  const got = PATH.concat("test").reduce((a, id) => a + (S.stars[id] || 0), 0);
+  const dot = on => '<span class="dot' + (on ? " on" : "") + '" aria-hidden="true">' + (on ? "✓" : "") + "</span>";
+  const ex = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti(MI[id], (S.stars[id] || 0) === 3, id === "test" ? "to" : PATH.includes(id) ? "tb" : "tq")
+    + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + (sure(id) ? (sure(id)[0] === sure(id)[1] ? "alle " + sure(id)[1] + " sicher" : sure(id)[0] + " von " + sure(id)[1] + " sicher") : m.n + " Aufgaben") + "</small></span></button>"; };
+  const step = (n, title, note) => '<div class="step"><span class="sn">' + n + "</span><div><h3>" + title + "</h3><p>" + note + "</p></div></div>";
+  return '<div class="side"><header class="top"><div><button class="back" data-view="home">' + ic("left") + 'Englisch</button><h1>Grammatiktrainer</h1><p>Vorbereitung auf die Klassenarbeit am 7. Dezember.</p></div>' + count + "</header>"
+    + '<section class="hero"><div><span class="eyebrow">Dein nächster Schritt</span><h2>' + ns.name + "</h2><p>" + ns.desc + '</p></div><button class="btn" ' + ns.attr + ">" + ns.btn + ic("right") + "</button></section>"
+    + '<p class="foot">Grammatik in der Arbeit: nur present perfect continuous. Aus der Checkliste: TB S. 135, D9 und D10.</p>'
+    + '<p class="foot">Dein Rang: <b>' + RANKS[ri][1] + "</b>, " + S.xp + " Punkte" + (nextR ? ". " + nextR[1] + " ab " + nextR[0] + " Punkten." : ".") + "</p></div><div class=\"main\">"
+    + '<section class="theme"><div class="th"><div><span class="eyebrow">Grammatik für Test 2</span><h2>Present perfect continuous, since und for</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(got / STARMAX * 100) + '%"></i></div><span>' + got + " von " + STARMAX + " Sternen</span></div></div>"
+    + step(1, "Verstehen", "Hier stehen alle Regeln zum Thema auf einer Seite.")
+    + '<button class="ex" data-view="sheet">' + ti("open", S.seen, "tk") + '<span class="et"><b>Regeln lesen</b><span>Bildung, Unterschied zwischen simple und continuous, since und for, typische Fehler.</span></span><span class="em"><small>2 Minuten</small></span></button>'
+    + step(2, "Üben", "Sechs Übungen, von leicht nach schwer. Ein Satz ist sicher, wenn du ihn beim ersten Versuch richtig hast. Falsche und neue Sätze kommen zuerst.")
+    + PATH.map(ex).join("")
+    + step(3, "Testen", "Wenn die Übungen sitzen: alles gemischt, wie in der Arbeit.")
+    + ex("test") + "</section>"
+    + '<section class="theme side"><div class="th"><div><span class="eyebrow">Wiederholung</span><h2>Aus der letzten Arbeit</h2></div></div><p class="foot">Hier hast du in Arbeit 1 die meisten Punkte verloren. Zwei kurze Runden, damit das nicht noch einmal passiert.</p>' + ex("warm") + "</section>"
+    + "</div>";
+}
+
+function sheet() {
+  return '<div class="bar-top"><button class="quit" data-view="gram" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Regeln zu Thema 1</h2></div><div class="sheetpage">'
+    + '<div class="two-col"><div class="rule"><h3>Simple</h3><div class="form">have / has + 3. Form</div><p class="ex">I have known her for years. She has taken two trips.</p><p>Verneinung: haven\'t oder hasn\'t und die 3. Form.</p><p class="ex">He hasn\'t spoken German for weeks.</p></div>'
+    + '<div class="rule"><h3>Continuous</h3><div class="form">have / has + been + ing</div><p class="ex">I have been waiting for an hour. She has been sleeping since we took off.</p><p>Frage: have oder has rückt vor das Subjekt.</p><p class="ex">How long have you been waiting?</p></div></div>'
+    + '<div class="rule"><h3>have oder has?</h3><p>has steht bei he, she, it und bei allem, was du so ersetzen kannst. Sonst steht have.</p><p class="ex">The baby has been crying. My sister has been playing. Lots of people have been standing in line.</p></div>'
+    + '<div class="two-col"><div class="rule"><h3>Wann simple?</h3><p>Es zählt das Ergebnis: fertig, wie viel, wie oft, nicht passiert.</p><p class="ex">We have taken two trips. I haven\'t seen him since May.</p><p>Zustandsverben haben nie eine ing-Form: be, know, want, like, have (besitzen), believe. Auch become steht im simple.</p><p class="ex">He has wanted a dog for ages.</p></div>'
+    + '<div class="rule"><h3>Wann continuous?</h3><p>Eine Tätigkeit hat früher angefangen und läuft noch. Die Dauer ist wichtig.</p><p class="ex">It has been snowing for days.</p><p>Oder du siehst jetzt die Spuren einer Tätigkeit.</p><p class="ex">You are wet. Have you been swimming?</p></div></div>'
+    + '<div class="two-col"><div class="rule"><h3>since</h3><p>Zeitpunkt. Wann hat es angefangen?</p><p class="ex">since Monday, since 2021, since six o\'clock, since we took off</p></div>'
+    + '<div class="rule"><h3>for</h3><p>Zeitraum. Wie lange dauert es schon?</p><p class="ex">for two hours, for the past two hours, for ages, for a while</p><p>all day, all morning und all week stehen ohne for.</p></div></div>'
+    + '<div class="rule"><h3>So schreibst du die ing-Form</h3><p>Ein stummes e fällt weg.</p><p class="ex">take, taking. become, becoming. prepare, preparing.</p><p>Das y bleibt stehen.</p><p class="ex">stay, staying. cry, crying.</p><p>Nach kurzem Vokal wird der letzte Konsonant verdoppelt.</p><p class="ex">sit, sitting. swim, swimming. shop, shopping.</p></div>'
+    + '<div class="rule trap"><h3>Die deutsche Falle</h3><p>Deutsch sagt: Ich warte seit zwei Stunden. Englisch nimmt dafür nie die Gegenwart.</p><p><s>I am waiting since two hours.</s></p><p class="ex">I have been waiting for two hours.</p></div>'
+    + '<button class="btn" data-start="' + (nextStep().id || "sf") + '">Jetzt üben</button></div>';
+}
+
+function play() {
+  const q = R.qs[R.i], fb = R.fb, done = !!fb;
+  let h = '<div class="bar-top"><button class="quit" data-view="' + backOf(R.id) + '" aria-label="Runde beenden">' + ic("x") + '</button><div class="prog"><i style="width:' + Math.round(R.i / R.qs.length * 100) + '%"></i></div>'
+    + (R.deferred ? '<span class="streak">' + (R.i + 1) + " / " + R.n + "</span>" : '<span class="streak' + (R.streak >= 3 ? " hot" : "") + '">Serie ' + R.streak + "</span>") + "</div>";
+  const top = h; h = "";
+  if (q.t === "vin") {
+    h += '<div class="kind">' + ic("open") + 'Neues Wort</div><div class="sent vw">' + esc(q.w[1]) + '</div><p class="vde">' + esc(q.w[2]) + "</p>"
+      + (q.w[4] ? '<p class="de">Formen: ' + esc(q.w[4]) + "</p>" : "")
+      + '<div class="row"><button class="btn" id="nx" data-next="1">Gemerkt' + ic("right") + "</button></div>";
+  } else if (q.t === "vmc") {
+    h += '<div class="kind">' + ic("cards") + 'Was heißt das auf Deutsch?</div><div class="sent vw">' + esc(q.en) + '</div><div class="opts">'
+      + q.opts.map(o => '<button class="opt sm' + (done ? (o === q.a ? " ok" : o === fb.given ? " no" : " dim") : "") + '" data-ans="' + esc(o) + '"' + (done ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+  } else if (q.t === "vty") {
+    h += '<div class="kind">' + ic("pencil") + 'Schreib das englische Wort</div><div class="sent">' + esc(q.de) + "</div>"
+      + (done ? '<div class="sent vw ok">' + esc(q.w[1]) + "</div>" : "")
+      + '<form class="row" id="tf"><input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Englisch" aria-label="Englisches Wort" value="' + esc(R.given) + '"' + (done ? " disabled" : "") + '><button class="btn" type="submit"' + (done ? " disabled" : "") + ">Prüfen</button></form>";
+  } else if (q.t === "rd") {
+    h += '<div class="kind">' + ic("open") + esc(RD[q.rid].title) + '</div><div class="rtext">' + RD[q.rid].text.map(t => "<p>" + esc(t) + "</p>").join("") + "</div>"
+      + '<div class="rq"><div class="kind">Frage ' + (R.i + 1 > R.n ? R.n : R.i + 1) + " von " + R.n + '</div><div class="sent sm2">' + esc(q.s) + '</div><div class="opts">'
+      + q.opts.map(o => '<button class="opt sm' + (done ? (o === q.a ? " ok" : o === fb.given ? " no" : " dim") : "") + '" data-ans="' + esc(o) + '"' + (done ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div></div>";
+  } else if (q.t === "vtd") {
+    h += '<div class="kind">' + ic("pencil") + 'Schreib die deutsche Bedeutung</div><div class="sent vw">' + esc(q.en) + "</div>"
+      + (done ? '<div class="sent vw ok">' + esc(q.w[2]) + "</div>" : "")
+      + '<form class="row" id="tf"><input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Deutsch" aria-label="Deutsche Bedeutung" value="' + esc(R.given) + '"' + (done ? " disabled" : "") + '><button class="btn" type="submit"' + (done ? " disabled" : "") + ">Prüfen</button></form>";
+  } else if (q.t === "sf") {
+    const g = done ? '<span class="gap ok">' + q.a + "</span>" : '<span class="gap">&nbsp;</span>';
+    h += '<div class="kind">' + ic(QI[q.t]) + 'since oder for?</div><div class="sent">' + fill(q.s, g) + '</div><div class="opts two">'
+      + ["since","for"].map(o => '<button class="opt' + (done ? (o === q.a ? " ok" : o === fb.given ? " no" : " dim") : "") + '" data-ans="' + o + '"' + (done ? " disabled" : "") + ">" + o + "</button>").join("") + "</div>";
+  } else if (q.t === "mc") {
+    const g = done ? '<span class="gap ok">' + esc(q.a) + "</span>" : '<span class="gap">&nbsp;</span>';
+    h += '<div class="kind">' + ic(QI[q.t]) + 'Welche Form passt?</div><div class="sent">' + fill(q.s, g) + '</div><div class="opts">'
+      + q.opts.map(o => '<button class="opt' + (done ? (o === q.a ? " ok" : o === fb.given ? " no" : " dim") : "") + '" data-ans="' + esc(o) + '"' + (done ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
+  } else if (q.t === "type") {
+    const g = done ? '<span class="gap ok">' + esc(cap(q.s, q.ans[0])) + "</span>" : '<span class="gap">&nbsp;</span>';
+    h += '<div class="kind">' + ic(QI[q.t]) + 'Setze die richtige Form ein</div><div class="sent">' + fill(q.s, g) + ' <span class="verb">(' + esc(q.verb) + ")</span></div>"
+      + '<form class="row" id="tf"><input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Deine Antwort" aria-label="Deine Antwort" value="' + esc(R.given) + '"' + (done ? " disabled" : "") + '><button class="btn" type="submit"' + (done ? " disabled" : "") + ">Prüfen</button></form>";
+  } else if (q.t === "write") {
+    h += '<div class="kind">' + ic("lines") + 'Schreibe den ganzen Satz</div><div class="sent">' + esc(q.p) + '</div><p class="de">Present perfect simple oder continuous? Achte auch auf have oder has.</p>'
+      + '<form class="row" id="tf"><input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dein Satz" aria-label="Dein Satz" value="' + esc(R.given) + '"' + (done ? " disabled" : "") + '><button class="btn" type="submit"' + (done ? " disabled" : "") + ">Prüfen</button></form>";
+  } else {
+    const used = new Set(R.pick);
+    h += '<div class="kind">' + ic(QI[q.t]) + 'Baue den englischen Satz</div><div class="sent">' + esc(q.de) + '</div><div class="line">'
+      + R.pick.map(id => '<button class="tile" data-un="' + id + '"' + (done ? " disabled" : "") + ">" + esc(R.tiles[id].w) + "</button>").join("") + '</div><div class="pool">'
+      + R.tiles.map(t => '<button class="tile' + (used.has(t.id) ? " used" : "") + '" data-tile="' + t.id + '"' + (done ? " disabled" : "") + ">" + esc(t.w) + "</button>").join("")
+      + '</div><div class="row"><button class="btn" data-check="1"' + (done || !R.pick.length ? " disabled" : "") + ">Prüfen</button></div>";
+  }
+  const mk = ['<div class="rq">', '<div class="sent vw ok">', '<div class="opts', '<form class="row"', '<div class="line"', '<div class="row">'].map(m => h.indexOf(m)).filter(i => i > -1);
+  const cut = mk.length ? Math.min(...mk) : h.length;
+  let fbh = "";
+  if (done) {
+    fbh += '<div class="fb ' + (fb.ok ? "ok" : "no") + '" role="status"><span class="fbi">' + ic(fb.ok ? "check" : "x") + '</span><div class="txt"><h3>' + (fb.ok ? "Richtig" : fb.near ? "Fast, nur die Schreibung" : "Noch nicht") + "</h3>"
+      + (fb.ok ? "" : '<p class="right">' + esc(fb.right) + "</p>") + "<p>" + esc(fb.why) + (fb.ok || R.qs[R.i].retry ? "" : (R.qs[R.i].w ? " Das Wort kommt am Ende noch einmal." : " Der Satz kommt am Ende noch einmal.")) + '</p></div><button class="btn" id="nx" data-next="1">Weiter' + ic("right") + '</button></div>';
+  }
+  return top + '<div class="pg"><div class="q qa">' + h.slice(0, cut) + '</div><div class="qb"><div class="q qans">' + h.slice(cut) + "</div>" + fbh + "</div></div>";
+}
+
+function result() {
+  const pct = Math.round(R.pct * 100);
+  const msg = R.st === 3 ? "Das sitzt. Genau so in die Arbeit." : R.st === 2 ? "Gute Runde. Die Fehler unten zeigen dir, was noch fehlt." : R.st === 1 ? "Die Richtung stimmt. Lies die Regeln und spiel die Runde noch einmal." : "Das Thema braucht noch eine Runde. Fang mit den Regeln an.";
+  const wrong = R.log.filter(l => !l.ok), ns = nextStep();
+  let h = '<div class="res"><div class="kind" style="font-weight:700;color:var(--blue);letter-spacing:.07em;text-transform:uppercase;font-size:14px">' + esc(R.name) + '</div><div class="big">' + R.first + " / " + R.n + "</div>" + stars(R.st)
+    + "<p>" + pct + " Prozent beim ersten Versuch, " + R.xp + " Punkte dazu." + (R.gain ? " " + R.gain + (R.gain === 1 ? (R.id === "vok" ? " Wort ist" : " Satz ist") : (R.id === "vok" ? " Wörter sind" : " Sätze sind")) + " jetzt sicher." : "") + "</p><p>" + msg + '</p><div class="row">' + (R.st === 3 && ns.id && ns.id !== R.id && PATH.includes(R.id) && backOf(R.id) === "gram" ? '<button class="btn" data-start="' + ns.id + '">Weiter: ' + ns.name + '</button><button class="btn ghost" data-start="' + R.id + '">Noch eine Runde</button>' : '<button class="btn" data-start="' + R.id + '">Noch eine Runde</button>') + '<button class="btn ghost" data-view="' + backOf(R.id) + '">Zur Übersicht</button></div></div>';
+  h = '<div class="rg"><div class="side">' + h + "</div>";
+  if (wrong.length) {
+    h += '<div class="main"><h2 style="font-size:24px;font-weight:800">Das schaust du dir noch einmal an</h2><div class="review">'
+      + wrong.map(l => '<div class="rv"><div class="s r">' + esc(l.right) + '</div><p class="w">Deine Antwort: ' + esc(l.given || "keine") + "</p><p>" + esc(l.why) + "</p></div>").join("") + "</div></div>";
+  }
+  return h + "</div>";
+}
+
+function render() {
+  app.className = "v-" + view;
+  app.innerHTML = view === "hub" ? hub() : view === "time" ? timeView() : view === "vocab" ? vocabView() : view === "gram" ? gramView() : view === "writing" ? writingView() : view === "reading" ? readingView() : view === "home" ? home() : view === "sheet" ? sheet() : view === "play" ? play() : result();
+  if (view === "play") {
+    const nx = document.getElementById("nx"), ti = document.getElementById("ti");
+    if (nx) nx.focus(); else if (ti) ti.focus();
+  }
+}
+
+/* ---------- Eingaben ---------- */
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.vpage !== undefined) { vpage = +d.vpage; return render(); }
+  if (d.vgroup !== undefined) { const gi = +d.vgroup; R_group = null; const qs0 = (vgroup = gi, vselect(12)); vgroup = null; const m = MODES.find(x => x.id === "vok");
+    R = {id:"vok", name:VGROUPS[gi].name, qs:qs0, n:qs0.filter(q => q.t !== "vin").length, i:0, first:0, streak:0, xp:0, log:[], deferred:false, fb:null}; prep(); view = "play"; window.scrollTo(0, 0); return render(); }
+  if (d.start) return start(d.start);
+  if (d.view) { resetAsk = false; if (d.view === "sheet" && !S.seen) { S.seen = true; save(); } view = d.view; R = ["home","gram","vocab","hub","writing","reading"].includes(d.view) ? null : R; window.scrollTo(0, 0); return render(); }
+  if (d.reset) {
+    if (d.reset === "yes") { S = {xp:0, stars:{}, daily:{}, best:0}; save(); resetAsk = false; R = null; view = "hub"; window.scrollTo(0, 0); }
+    else resetAsk = d.reset === "ask";
+    return render();
+  }
+  if (d.next) return next();
+  if (!R || R.fb) return;
+  const q = R.qs[R.i];
+  if (d.ans !== undefined && q.t === "rd") return answer(d.ans === q.a, d.ans, q.s + " " + q.a, q.why);
+  if (d.ans !== undefined && q.t === "vmc") return answer(d.ans === q.a, d.ans, q.en + " = " + q.a, q.why);
+  if (d.ans !== undefined) {
+    const ok = d.ans === q.a;
+    const right = q.s.replace("___", q.a);
+    return answer(ok, d.ans, right, q.t === "sf" ? (q.a === "since" ? WHY_S : WHY_F) : q.why);
+  }
+  if (d.tile !== undefined) { R.pick.push(+d.tile); return render(); }
+  if (d.un !== undefined) { R.pick = R.pick.filter(id => id !== +d.un); return render(); }
+  if (d.check) {
+    const given = R.pick.map(id => R.tiles[id].w).join(" ");
+    return answer(given === q.en, given, q.en + (q.de.endsWith("?") ? "?" : "."), q.why);
+  }
+});
+app.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!R || R.fb) return;
+  const q = R.qs[R.i], v = document.getElementById("ti").value;
+  if (!v.trim()) return;
+  R.given = v;
+  if (q.t === "vtd") { const r = vcheckDe(q.w, v); R.near = r === "near"; return answer(r === "ok", v.trim(), q.w[1] + " = " + q.w[2], q.why); }
+  if (q.t === "vty") { const r = vcheck(q.w, v); R.near = r === "near"; return answer(r === "ok", v.trim(), q.w[1] + " = " + q.w[2], q.why); }
+  const ok = q.ans.some(a => norm(a) === norm(v));
+  answer(ok, v.trim(), q.t === "write" ? q.ans[0] + (q.p.endsWith("?") ? "?" : ".") : q.s.replace("___", cap(q.s, q.ans[0])), q.why);
+});
+render();
+</script>
+</body>
+</html>
