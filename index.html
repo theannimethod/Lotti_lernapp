@@ -518,6 +518,71 @@ div.side,div.main,.qb,.rg{display:flex;flex-direction:column;gap:22px;min-width:
   .opts.two{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Zeiten auf einen Blick */
+.tl{width:100%;height:auto;display:block}
+.tl-ax{stroke:#AEB6CF;stroke-width:3}
+.tl-axh{fill:#AEB6CF}
+.tl-end{font:600 13px var(--body);fill:var(--muted)}
+.tl-now{stroke:var(--orange);stroke-width:4;stroke-linecap:round}
+.tl-nowt{font:800 15px var(--display);fill:var(--orange)}
+.tl-dot{fill:var(--blue)}
+.tl-hol{fill:#fff;stroke:var(--blue);stroke-width:3;stroke-dasharray:4 3}
+.tl-ref{fill:#8A93AE}
+.tl-refl{stroke:#8A93AE;stroke-width:2;stroke-dasharray:4 4}
+.tl-wave{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.tl-fade{opacity:.3}
+.tl.bare .tl-lab,.tl.bare .tl-br{display:none}
+.tl-arc{fill:none;stroke:#12855A;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.tl-br{fill:none;stroke:var(--ink);stroke-width:2}
+.tl-lab{font:700 14px var(--body);fill:var(--ink)}
+.tl-in{fill:var(--muted);font-weight:600}
+.tl.sm .tl-lab,.tl.sm .tl-end{font-size:21px}
+.tl.sm .tl-nowt{font-size:21px}
+.pex b{color:var(--blue)}
+.zhead{background:var(--card);border-radius:22px;padding:24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:center}
+.zintro h2{font-size:28px;font-weight:800}
+.zintro p{margin:10px 0 16px;max-width:46ch}
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lg{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:8px 12px}
+.lg svg{flex:none;width:84px;height:36px}
+.lg b{display:block;font-size:16px}
+.lg span{display:block;font-size:14px;color:var(--muted);line-height:1.25}
+.zstrip{background:var(--card);border-radius:22px;padding:18px 18px 12px;display:grid;grid-template-columns:1.1fr 1.1fr 1.3fr .9fr 1fr;gap:8px;position:relative}
+.zcol{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.zcol.test{background:var(--blue-soft);outline:2px solid var(--blue)}
+.zcol.now{background:#FFE9DE;outline:2px solid var(--orange)}
+.zt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.zt2{font-size:12px;font-weight:800;color:var(--blue)}
+.zchip{border:0;background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font-weight:700;font-size:15px;line-height:1.2;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.zaxis{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);border-top:3px solid #AEB6CF;padding-top:4px;margin-top:4px;position:relative}
+.zaxis .znow{position:absolute;left:73%;transform:translateX(-50%);color:var(--orange)}
+.zsec h2{font-size:24px;font-weight:800;margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tcard2{background:var(--card);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:16px;transition:box-shadow .3s}
+.tcard2.t2{outline:2px solid var(--blue)}
+.tcard2.flash{box-shadow:0 0 0 5px var(--orange)}
+.tcard2 p{margin:0}
+.tch2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tch2 h3{font-size:22px;font-weight:800}
+.tch2 p{color:var(--muted);font-weight:600;margin-top:2px}
+.tbadge{flex:none;background:var(--blue);color:#fff;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:4px 10px}
+.tform{background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:17px}
+.tex{border-left:4px solid var(--blue);padding-left:12px;font-size:17px}
+.tex b{color:var(--blue)}
+.tex i{font-style:normal;color:#6B7390;text-decoration:underline;text-decoration-color:#AEB6CF}
+.tsig,.ttrap{font-size:15px}
+.tsig b,.ttrap b{display:inline-block;margin-right:6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ttrap b{color:var(--bad)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair{background:var(--card);border-radius:20px;padding:18px 20px}
+.pwhy{margin:0 0 10px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pgrid b{font-size:15px}
+.pex{margin:2px 0 0;font-size:15px;color:var(--muted)}
+.opts.tlo{grid-template-columns:1fr}
+.opt.tlopt{padding:6px 12px;min-height:0;display:block;text-align:left}
+.opt.tlopt .tln{display:block;font-size:16px;margin:-2px 0 4px}
+@media (max-width:900px){.zhead,.zgrid,.pairs{grid-template-columns:1fr}.zstrip{grid-template-columns:1fr 1fr}.zaxis{display:none}}
 </style>
 </head>
 <body>
@@ -1099,7 +1164,7 @@ qs:[
 ["How long did Jake's mum wait in line last year?",["For two hours","All morning","Since Tuesday"],"Absatz 3: waited in line for two hours."]]}
 };
 const qRD = (id, x) => ({t:"rd", rid:id, s:x[0], a:x[1][0], opts:shuffle(x[1]), why:x[2]});
-const backOf = id => ["vok","vtest","vctx"].includes(id) ? "vocab" : ["bp","ph","nt","fix"].includes(id) ? "writing" : ["rd1","rd2","rd3"].includes(id) ? "reading" : "gram";
+const backOf = id => id === "tl" ? "zeiten" : ["vok","vtest","vctx"].includes(id) ? "vocab" : ["bp","ph","nt","fix"].includes(id) ? "writing" : ["rd1","rd2","rd3"].includes(id) ? "reading" : "gram";
 const WPATH = ["bp","ph","nt","fix"], RPATH = ["rd1","rd2","rd3"];
 const starsOf = list => list.reduce((a, id) => a + (S.stars[id] || 0), 0);
 
@@ -1249,6 +1314,150 @@ function plan() {
   return out.map(x => Object.assign(x, {done:doneToday(x.a)}));
 }
 
+/* ---------- Zeiten auf einen Blick ---------- */
+/* Bildsprache: Punkt = einmal, abgeschlossen. Mehrere Punkte = immer wieder. Welle = läuft, dauert (continuous).
+   Brücke = perfect, verbindet etwas Früheres mit einem späteren Zeitpunkt. Orange = jetzt. Grau = anderes Ereignis. */
+const NOW = 360;
+function tlSvg(parts, small, bare) {
+  const Y = 70;
+  let g = '<line x1="18" y1="' + Y + '" x2="536" y2="' + Y + '" class="tl-ax"/><path d="M536 ' + (Y - 7) + ' L548 ' + Y + ' L536 ' + (Y + 7) + ' Z" class="tl-axh"/>'
+    + '<text x="20" y="96" class="tl-end">früher</text><text x="546" y="96" class="tl-end" text-anchor="end">später</text>'
+    + '<line x1="' + NOW + '" y1="30" x2="' + NOW + '" y2="104" class="tl-now"/><text x="' + NOW + '" y="22" class="tl-nowt" text-anchor="middle">jetzt</text>';
+  const wave = (a, b, cls) => { let d = "M" + a + " " + Y; const step = 9; let up = true; for (let x = a; x < b; x += step) { const e = Math.min(b, x + step); d += " Q" + ((x + e) / 2) + " " + (Y + (up ? -11 : 11)) + " " + e + " " + Y; up = !up; } return '<path d="' + d + '" class="' + (cls || "tl-wave") + '"/>'; };
+  parts.forEach(p => {
+    if (p.wave) g += p.fade ? wave(p.wave[0], NOW) + wave(NOW, p.wave[1], "tl-wave tl-fade") : wave(p.wave[0], p.wave[1]);
+    if (p.dots) p.dots.forEach(x => g += '<circle cx="' + x + '" cy="' + Y + '" r="8" class="tl-dot"/>');
+    if (p.dot !== undefined) g += '<circle cx="' + p.dot + '" cy="' + Y + '" r="10" class="tl-dot"/>';
+    if (p.hollow !== undefined) g += '<circle cx="' + p.hollow + '" cy="' + Y + '" r="10" class="tl-hol"/>';
+    if (p.ref !== undefined) g += '<line x1="' + p.ref + '" y1="40" x2="' + p.ref + '" y2="' + (Y + 18) + '" class="tl-refl"/><circle cx="' + p.ref + '" cy="' + Y + '" r="8" class="tl-ref"/>';
+    if (p.arc) { const [a, b] = p.arc, m = (a + b) / 2; g += '<path d="M' + a + ' ' + (Y - 12) + ' Q' + m + ' ' + (Y - 58) + ' ' + b + ' ' + (Y - 12) + '" class="tl-arc"/><path d="M' + (b - 8) + ' ' + (Y - 24) + ' L' + b + ' ' + (Y - 12) + ' L' + (b - 13) + ' ' + (Y - 12) + '" class="tl-arc"/>'; }
+    if (p.brace) { const [a, b] = p.brace; g += '<path d="M' + a + ' ' + (Y + 16) + ' V' + (Y + 24) + ' H' + b + ' V' + (Y + 16) + '" class="tl-br"/>'; if (p.bl) g += '<text x="' + ((a + b) / 2) + '" y="' + (Y + 44) + '" class="tl-lab" text-anchor="middle">' + p.bl + "</text>"; }
+    if (p.lab) g += '<text x="' + p.lab[0] + '" y="' + (p.lab[2] || 34) + '" class="tl-lab' + (p.lab[3] ? " " + p.lab[3] : "") + '" text-anchor="middle">' + p.lab[1] + "</text>";
+  });
+  return '<svg class="tl' + (small ? " sm" : "") + (bare ? " bare" : "") + '" viewBox="0 0 560 124" role="img" aria-hidden="true">' + g + "</svg>";
+}
+const TENSES = {
+  spr: {name:"Simple present", de:"Immer wieder oder immer so", pic:[{dots:[60,130,200,270,450,520]}, {dot:NOW}, {lab:[200,"every day"]}],
+    form:"I play, he / she / it plays", neg:"don't oder doesn't + Grundform",
+    use:"Etwas passiert regelmäßig oder ist einfach so: Gewohnheiten, Fakten, Fahrpläne.",
+    ex:["I <b>get up</b> at seven every day.", "Old Faithful <b>erupts</b> about every 90 minutes."],
+    sig:"always, usually, often, sometimes, never, every day", trap:"Bei he, she, it hängt ein s am Verb: she plays."},
+  pp: {name:"Present progressive", de:"Läuft gerade jetzt", pic:[{wave:[310,412]}, {lab:[NOW,"right now",112,"tl-in"]}],
+    form:"am / is / are + Verb mit ing", neg:"am not, isn't, aren't + Verb mit ing",
+    use:"Etwas passiert genau in diesem Moment oder nur für eine kurze Zeit.",
+    ex:["Look! The bison <b>is crossing</b> the road.", "We <b>are staying</b> in Cody this week."],
+    sig:"now, right now, at the moment, Look! Listen!", trap:"Wörter wie know, like, want, believe stehen nie mit ing."},
+  sp: {name:"Simple past", de:"Vorbei, mit Zeitpunkt", pic:[{dot:190}, {lab:[190,"last summer"]}],
+    form:"played, unregelmäßig: went, saw, took", neg:"didn't + Grundform",
+    use:"Etwas ist abgeschlossen. Oft steht dabei, wann es war.",
+    ex:["We <b>visited</b> Yellowstone last summer.", "I <b>woke up</b> at 3 am."],
+    sig:"yesterday, last week, two days ago, in 2019, when I was ten", trap:"Nach didn't steht die Grundform: I didn't go, nicht I didn't went."},
+  pastp: {name:"Past progressive", de:"Lief gerade, als …", pic:[{wave:[100,270]}, {ref:215}, {lab:[215,"when it started to rain"]}, {lab:[185,"vorbei vor jetzt",112,"tl-in"]}],
+    form:"was / were + Verb mit ing", neg:"wasn't, weren't + Verb mit ing",
+    use:"Eine Handlung war in der Vergangenheit gerade im Gang. Oft unterbricht sie etwas Kurzes im simple past. Die Welle endet, bevor jetzt anfängt.",
+    ex:["I <b>was walking</b> home when it <i>started</i> to rain.", "At 8 pm we <b>were watching</b> the parade."],
+    sig:"while, when, at 8 pm yesterday", trap:"Die lange Handlung steht mit was oder were und ing, die kurze Unterbrechung im simple past."},
+  pres_perf: {name:"Present perfect", de:"Passiert, das Ergebnis zählt jetzt", pic:[{dot:170}, {arc:[178,NOW - 4]}, {lab:[170,"wann? egal",104]}],
+    form:"have / has + 3. Form", neg:"haven't, hasn't + 3. Form",
+    use:"Etwas ist passiert, der genaue Zeitpunkt ist egal. Wichtig ist, was jetzt gilt: schon, noch nie, wie oft, wie viel.",
+    ex:["I <b>have been</b> to Wyoming twice.", "Ben <b>has lost</b> his key. He can't get in."],
+    sig:"ever, never, already, just, yet, so far, twice", trap:"Mit yesterday, ago oder last week steht nie present perfect, dann nimmst du simple past.", test:true},
+  ppc: {name:"Present perfect continuous", de:"Hat angefangen und läuft noch", pic:[{wave:[150,NOW + 30], fade:true}, {lab:[150,"since 8 am"]}, {brace:[150,NOW], bl:"for 3 hours"}],
+    form:"have / has + been + Verb mit ing", neg:"haven't, hasn't been + Verb mit ing",
+    use:"Eine Tätigkeit hat früher angefangen und läuft bis jetzt, vielleicht weiter. Die Dauer ist wichtig: since sagt, wann es anfing, for sagt, wie lange schon.",
+    ex:["I <b>have been waiting</b> for two hours.", "It <b>has been snowing</b> since Monday."],
+    sig:"since, for, all day, how long", trap:"Deutsch: Ich warte seit zwei Stunden. Englisch: I have been waiting for two hours, nie I am waiting since.", test:true},
+  pastperf: {name:"Past perfect", de:"Noch früher als die Vergangenheit", pic:[{dot:110}, {lab:[110,"1 had left"]}, {ref:250}, {lab:[250,"2 arrived"]}, {arc:[118,246]}],
+    form:"had + 3. Form", neg:"hadn't + 3. Form",
+    use:"Zwei Ereignisse in der Vergangenheit: Was zuerst passiert war, steht im past perfect. Der spätere Moment steht im simple past.",
+    ex:["When we <i>arrived</i>, the bus <b>had</b> already <b>left</b>.", "She <i>was</i> nervous because she <b>had</b> never <b>seen</b> a bison."],
+    sig:"before, after, already, by the time", trap:"Erst was vorher war (1), dann der Moment in der Geschichte (2)."},
+  pastperfc: {name:"Past perfect continuous", de:"Lief schon eine Weile, bis …", pic:[{wave:[80,250]}, {ref:250}, {lab:[250,"when the car broke down"]}, {brace:[80,250], bl:"for hours"}],
+    form:"had + been + Verb mit ing", neg:"hadn't been + Verb mit ing",
+    use:"Wie present perfect continuous, nur endet die Welle nicht bei jetzt, sondern bei einem Moment in der Vergangenheit.",
+    ex:["We <b>had been driving</b> for hours when the car <i>broke down</i>.", "Her eyes were red. She <b>had been crying</b>."],
+    sig:"for, since, how long, when", trap:"Kommt im Workbook S. 34, Aufgabe 5 vor. In Test 2 ist es kein Schwerpunkt."},
+  will: {name:"will future", de:"Vermutung oder spontan", pic:[{hollow:470}, {lab:[470,"tomorrow?"]}],
+    form:"will + Grundform", neg:"won't + Grundform",
+    use:"Du vermutest etwas über die Zukunft oder entscheidest dich gerade spontan.",
+    ex:["I think it <b>will snow</b> tomorrow.", "The phone is ringing. I<b>'ll get</b> it."],
+    sig:"I think, probably, maybe, tomorrow, next year", trap:"Nach will steht nie to: I will go, nicht I will to go."},
+  goingto: {name:"going to future", de:"Plan oder Anzeichen ist schon da", pic:[{arc:[NOW + 4,462]}, {dot:470}, {lab:[415,"Plan steht",106]}],
+    form:"am / is / are + going to + Grundform", neg:"am not, isn't, aren't going to",
+    use:"Der Plan steht schon jetzt fest, oder du siehst jetzt schon, was passieren wird.",
+    ex:["We <b>are going to visit</b> my aunt at Christmas.", "Look at those clouds. It<b>'s going to rain</b>."],
+    sig:"next week, at Christmas, this summer, Look at …", trap:"Fest verabredet mit Uhrzeit nimmst du oft present progressive: We are meeting at six."}
+};
+const ZONES = [
+  ["Vor der Vergangenheit", ["pastperf","pastperfc"], ""],
+  ["Vergangenheit", ["sp","pastp"], ""],
+  ["Von früher bis jetzt", ["pres_perf","ppc"], "test"],
+  ["Gegenwart", ["spr","pp"], "now"],
+  ["Zukunft", ["will","goingto"], ""]
+];
+const PAIRS = [
+  ["pastp", "ppc", "Beide haben eine Welle. Beim past progressive ist sie vorbei, bevor jetzt anfängt. Beim present perfect continuous reicht sie bis jetzt.", "I <b>was waiting</b> for the bus when it started to rain.", "I <b>have been waiting</b> for the bus for twenty minutes."],
+  ["sp", "pres_perf", "Steht dabei, wann es war, nimmst du simple past. Ist der Zeitpunkt egal und zählt das Ergebnis jetzt, nimmst du present perfect.", "I <b>saw</b> a bison yesterday.", "I <b>have seen</b> a bison."],
+  ["pres_perf", "ppc", "Simple zählt Ergebnisse: wie viel, wie oft, fertig. Continuous zeigt die Tätigkeit und wie lange sie schon läuft.", "I <b>have read</b> three chapters.", "I <b>have been reading</b> all afternoon."],
+  ["will", "goingto", "will ist eine Vermutung oder spontan. going to heißt: Der Plan oder das Anzeichen ist schon da.", "Maybe I <b>will visit</b> you.", "I <b>am going to visit</b> you on Saturday."]
+];
+const card1 = id => { const t = TENSES[id];
+  return '<article class="tcard2' + (t.test ? " t2" : "") + '" id="t-' + id + '"><div class="tch2"><div><h3>' + t.name + "</h3><p>" + t.de + "</p></div>" + (t.test ? '<span class="tbadge">Test 2</span>' : "") + "</div>"
+    + tlSvg(t.pic)
+    + '<div class="tform">' + t.form + "</div>"
+    + "<p>" + t.use + "</p>"
+    + '<div class="tex">' + t.ex.map(e => "<p>" + e + "</p>").join("") + "</div>"
+    + '<p class="tsig"><b>Signalwörter</b> ' + t.sig + "</p>"
+    + '<p class="ttrap"><b>Achtung</b> ' + t.trap + "</p></article>"; };
+function zeitenView() {
+  const legend = (pic, b, s) => '<div class="lg">' + '<svg viewBox="0 0 120 50" aria-hidden="true">' + pic + "</svg><div><b>" + b + "</b><span>" + s + "</span></div></div>";
+  const wv = (() => { let d = "M14 25"; let up = true; for (let x = 14; x < 106; x += 9) { d += " Q" + (x + 4.5) + " " + (up ? 14 : 36) + " " + (x + 9) + " 25"; up = !up; } return '<path d="' + d + '" class="tl-wave"/>'; })();
+  return '<div class="bar-top"><button class="quit" data-view="gram" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Alle Zeiten auf einen Blick</h2></div>'
+    + '<section class="zhead"><div class="zintro"><span class="eyebrow">So liest du die Bilder</span><h2>Der Name verrät das Bild</h2>'
+    + '<p>continuous heißt Welle: Es läuft, es dauert. perfect heißt Brücke: Etwas Früheres reicht bis zu einem späteren Zeitpunkt. Present perfect continuous ist also eine Welle, die bis jetzt reicht.</p>'
+    + '<button class="btn" data-start="tl">' + ic("cal") + "Teste dich: Welche Zeitleiste passt?</button></div>"
+    + '<div class="lgs">'
+    + legend('<line x1="6" y1="25" x2="114" y2="25" class="tl-ax"/><circle cx="60" cy="25" r="9" class="tl-dot"/>', "Punkt", "einmal, abgeschlossen")
+    + legend('<line x1="6" y1="25" x2="114" y2="25" class="tl-ax"/><circle cx="24" cy="25" r="7" class="tl-dot"/><circle cx="60" cy="25" r="7" class="tl-dot"/><circle cx="96" cy="25" r="7" class="tl-dot"/>', "Viele Punkte", "immer wieder")
+    + legend('<line x1="6" y1="25" x2="114" y2="25" class="tl-ax"/>' + wv, "Welle", "continuous: läuft, dauert")
+    + legend('<line x1="6" y1="40" x2="114" y2="40" class="tl-ax"/><circle cx="20" cy="40" r="6" class="tl-dot"/><path d="M26 34 Q60 2 100 34" class="tl-arc"/><path d="M92 26 L100 34 L88 35" class="tl-arc"/>', "Brücke", "perfect: reicht bis zu einem Zeitpunkt")
+    + legend('<line x1="6" y1="25" x2="114" y2="25" class="tl-ax"/><line x1="60" y1="4" x2="60" y2="46" class="tl-now"/>', "Orange Linie", "jetzt")
+    + legend('<line x1="6" y1="25" x2="114" y2="25" class="tl-ax"/><line x1="60" y1="6" x2="60" y2="38" class="tl-refl"/><circle cx="60" cy="25" r="7" class="tl-ref"/>', "Grauer Punkt", "ein anderes Ereignis")
+    + "</div></section>"
+    + '<section class="zstrip" aria-label="Zeitstrahl mit allen Zeiten">' + ZONES.map(z => '<div class="zcol' + (z[2] ? " " + z[2] : "") + '"><span class="zt">' + z[0] + "</span>" + z[1].map(id => '<button class="zchip" data-jump="t-' + id + '">' + TENSES[id].name + "</button>").join("") + (z[2] === "test" ? '<span class="zt2">Thema der Arbeit</span>' : "") + "</div>").join("") + '<div class="zaxis"><span>früher</span><span class="znow">jetzt</span><span>später</span></div></section>'
+    + ZONES.map(z => '<section class="zsec"><h2>' + z[0] + (z[2] === "test" ? ' <span class="tbadge">Thema der Arbeit</span>' : "") + '</h2><div class="zgrid">' + z[1].map(card1).join("") + "</div></section>").join("")
+    + '<section class="zsec"><h2>Nicht verwechseln</h2><div class="pairs">' + PAIRS.map(p => '<div class="pair"><p class="pwhy">' + p[2] + '</p><div class="pgrid"><div><b>' + TENSES[p[0]].name + "</b>" + tlSvg(TENSES[p[0]].pic, true) + '<p class="pex">' + p[3] + '</p></div><div><b>' + TENSES[p[1]].name + "</b>" + tlSvg(TENSES[p[1]].pic, true) + '<p class="pex">' + p[4] + "</p></div></div></div>").join("") + "</div></section>"
+    + '<div class="row" style="justify-content:center"><button class="btn" data-start="tl">' + ic("cal") + "Teste dich: Welche Zeitleiste passt?</button></div>";
+}
+/* Quiz: Satz lesen, passendes Bild antippen. Verb steht zwischen Sternchen. */
+const TLQ = [
+  ["I *have been reading* this book since Monday.", "ppc", ["pastp","sp"], "Fing am Montag an und läuft noch: Die Welle reicht bis jetzt."],
+  ["I *was reading* when my mum came in.", "pastp", ["ppc","sp"], "Lief gerade, als etwas anderes passierte. Das ist vorbei: Die Welle endet vor jetzt."],
+  ["We *visited* Cody last summer.", "sp", ["pres_perf","pastp"], "last summer ist ein Zeitpunkt in der Vergangenheit. Es ist abgeschlossen: ein Punkt."],
+  ["I *have visited* Cody twice.", "pres_perf", ["sp","ppc"], "Wie oft, der Zeitpunkt ist egal: present perfect, die Brücke zu jetzt."],
+  ["She *plays* handball every Tuesday.", "spr", ["pp","sp"], "every Tuesday heißt immer wieder: viele Punkte."],
+  ["Look! She *is playing* with the dog.", "pp", ["spr","ppc"], "Look! heißt: genau jetzt. Eine kurze Welle um jetzt."],
+  ["It *has been raining* for three hours.", "ppc", ["pp","pastp"], "Seit drei Stunden und immer noch: Welle bis jetzt, for zeigt die Dauer."],
+  ["It *was raining* when we left the house.", "pastp", ["ppc","sp"], "Es regnete gerade, als wir gingen. Das ist vorbei."],
+  ["When we arrived, the parade *had started*.", "pastperf", ["sp","pres_perf"], "Die Parade fing an, bevor wir ankamen: zwei Ereignisse, das frühere im past perfect."],
+  ["They *had been waiting* for an hour when the bus came.", "pastperfc", ["ppc","pastp"], "Die Welle läuft bis zu einem Moment in der Vergangenheit, nicht bis jetzt."],
+  ["I think you *will like* Wyoming.", "will", ["goingto","spr"], "I think heißt Vermutung: will."],
+  ["Look at those clouds. It *is going to rain*.", "goingto", ["will","pp"], "Das Anzeichen ist jetzt schon da: going to."],
+  ["We *are going to fly* to Denver in July. The tickets are booked.", "goingto", ["will","pp"], "Der Plan steht schon: going to."],
+  ["Ben *has lost* his key. He can't get in.", "pres_perf", ["sp","ppc"], "Wann er ihn verloren hat, ist egal. Wichtig ist das Ergebnis jetzt: Er kommt nicht rein."],
+  ["Ben *lost* his key yesterday.", "sp", ["pres_perf","pastperf"], "yesterday ist ein Zeitpunkt in der Vergangenheit: simple past."],
+  ["How long *have* you *been learning* English?", "ppc", ["pres_perf","pastp"], "How long fragt nach der Dauer bis jetzt: present perfect continuous."],
+  ["While I *was cooking*, the phone rang.", "pastp", ["sp","ppc"], "Kochen lief gerade, das Telefon unterbrach: past progressive und simple past."],
+  ["The sun *rises* in the east.", "spr", ["pp","will"], "Ein Fakt, der immer gilt: simple present."],
+  ["My hands are dirty because I *have been working* in the garden.", "ppc", ["pres_perf","pastp"], "Die Tätigkeit lief bis gerade eben, die Spuren siehst du jetzt."],
+  ["I *haven't seen* Mia since May.", "pres_perf", ["ppc","sp"], "Ergebnis bis jetzt: nicht gesehen. Verneint mit since steht hier present perfect simple."],
+  ["We *are staying* at a ranch this week.", "pp", ["spr","goingto"], "Nur für diese Woche, es läuft gerade: present progressive."],
+  ["She *had* never *seen* a bison before she went to Yellowstone.", "pastperf", ["pres_perf","sp"], "Vor der Reise, also vor einem Moment in der Vergangenheit: past perfect."]
+];
+const tlPlain = s => s.replace(/\*/g, "");
+const tlRich = s => esc(s).replace(/\*([^*]+)\*/g, "<b>$1</b>");
+const qTL = x => ({t:"tl", s:x[0], a:x[1], opts:shuffle([x[1]].concat(x[2])), why:x[3]});
+
 /* ---------- Grundgerüst ---------- */
 const KEY = "englisch-trainer-v1";
 let S = {xp:0, stars:{}, daily:{}, best:0};
@@ -1267,6 +1476,7 @@ const MODES = [
   {id:"sp",   name:"Simple past oder continuous?", desc:"Abgeschlossen oder dauert noch an? Wie WB S. 25, Aufgabe 8.", n:10},
   {id:"vctx", name:"Wörter im Satz",          desc:"Setz das passende Wort ein, wie im Workbook S. 33 und 36.", n:10},
   {id:"nt",   name:"Aus Notizen wird ein Blog", desc:"Erlebnis-Blogpost: Welcher Satz macht aus der Notiz einen guten Satz?", n:10},
+  {id:"tl",   name:"Welche Zeitleiste passt?", desc:"Du liest einen Satz und tippst das passende Bild an.", n:10},
   {id:"rd3",  name:"Text 3: Old Faithful and its neighbours", desc:"Geysire, heiße Quellen und Bisons im Yellowstone.", n:5},
   {id:"bp",   name:"Blogpost aufbauen",       desc:"Zu welchem der vier Teile gehört der Satz?", n:10},
   {id:"ph",   name:"Die passende Wendung",    desc:"Welche Wendung passt in die Lücke?", n:10},
@@ -1322,8 +1532,8 @@ const ic = (n, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0
 IC.sound = '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
 IC.cards = '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/>';
 IC.lines = '<path d="M5 7h14M5 12h14M5 17h9"/>';
-const MI = {sp:"cal", vctx:"input", nt:"pencil", rd3:"open", bp:"lines", ph:"quote", rd1:"open", rd2:"open", vok:"cards", sf:"clock", mc:"fork", vf:"pencil", type:"input", build:"blocks", write:"lines", test:"clip", warm:"quote", fix:"spell"};
-const QI = {rd:"open", vmc:"cards", vty:"pencil", vtd:"pencil", sf:"clock", mc:"fork", type:"input", build:"blocks", write:"lines"};
+const MI = {tl:"cal", sp:"cal", vctx:"input", nt:"pencil", rd3:"open", bp:"lines", ph:"quote", rd1:"open", rd2:"open", vok:"cards", sf:"clock", mc:"fork", vf:"pencil", type:"input", build:"blocks", write:"lines", test:"clip", warm:"quote", fix:"spell"};
+const QI = {tl:"cal", rd:"open", vmc:"cards", vty:"pencil", vtd:"pencil", sf:"clock", mc:"fork", type:"input", build:"blocks", write:"lines"};
 const ti = (icon, done, cls) => '<span class="ti ' + cls + '">' + ic(icon) + (done ? '<span class="badge">' + ic("check") + "</span>" : "") + "</span>";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1368,6 +1578,7 @@ function start(id) {
   else if (id === "ph") qs = sel(PH, m.n, "ph", qMC);
   else if (RD[id]) qs = RD[id].qs.map(x => qRD(id, x));
   else if (id === "sp") qs = sel(SP, m.n, "sp", qMC);
+  else if (id === "tl") qs = sel(TLQ, m.n, "tl", qTL);
   else if (id === "vctx") qs = sel(VCTX, m.n, "vc", qMC);
   else if (id === "nt") qs = sel(NT, m.n, "nt", qMC);
   else if (id === "vok") { R_group = null; qs = vselect(m.n); vgroup = null; }
@@ -1505,6 +1716,7 @@ function gramView() {
     + '<p class="foot">Dein Rang: <b>' + RANKS[ri][1] + "</b>, " + S.xp + " Punkte" + (nextR ? ". " + nextR[1] + " ab " + nextR[0] + " Punkten." : ".") + "</p></div><div class=\"main\">"
     + '<section class="theme"><div class="th"><div><span class="eyebrow">Grammatik für Test 2</span><h2>Present perfect continuous, since und for</h2></div><div class="tp"><div class="bar"><i style="width:' + Math.round(got / STARMAX * 100) + '%"></i></div><span>' + got + " von " + STARMAX + " Sternen</span></div></div>"
     + step(1, "Verstehen", "Hier stehen alle Regeln zum Thema auf einer Seite.")
+    + '<button class="ex" data-view="zeiten">' + ti("cal", (S.stars.tl || 0) === 3, "tk") + '<span class="et"><b>Alle Zeiten auf einen Blick</b><span>Jede Zeit als Bild auf dem Zeitstrahl, mit Bildung, Beispielen und Signalwörtern. Dazu das Quiz: Welche Zeitleiste passt?</span></span><span class="em">' + stars(S.stars.tl) + '<small>Übersicht</small></span></button>'
     + '<button class="ex" data-view="sheet">' + ti("open", S.seen, "tk") + '<span class="et"><b>Regeln lesen</b><span>Bildung, Unterschied zwischen simple und continuous, since und for, typische Fehler.</span></span><span class="em"><small>2 Minuten</small></span></button>'
     + step(2, "Üben", "Sechs Übungen, von leicht nach schwer. Ein Satz ist sicher, wenn du ihn beim ersten Versuch richtig hast. Falsche und neue Sätze kommen zuerst.")
     + PATH.map(ex).join("")
@@ -1526,7 +1738,7 @@ function sheet() {
     + '<div class="rule"><h3>So schreibst du die ing-Form</h3><p>Ein stummes e fällt weg.</p><p class="ex">take, taking. become, becoming. prepare, preparing.</p><p>Das y bleibt stehen.</p><p class="ex">stay, staying. cry, crying.</p><p>Nach kurzem Vokal wird der letzte Konsonant verdoppelt.</p><p class="ex">sit, sitting. swim, swimming. shop, shopping.</p></div>'
     + '<div class="rule"><h3>Simple past oder present perfect continuous?</h3><p>Simple past: Es ist vorbei, oft mit yesterday, last night, ago, in 2019.</p><p class="ex">I woke up at 3 am. Mia sent me a message an hour ago.</p><p>Present perfect continuous: Es hat angefangen und läuft noch, oft mit since, for, all day.</p><p class="ex">I have been lying awake since then. It has been raining for hours.</p></div>'
     + '<div class="rule trap"><h3>Die deutsche Falle</h3><p>Deutsch sagt: Ich warte seit zwei Stunden. Englisch nimmt dafür nie die Gegenwart.</p><p><s>I am waiting since two hours.</s></p><p class="ex">I have been waiting for two hours.</p></div>'
-    + '<button class="btn" data-start="' + (nextStep().id || "sf") + '">Jetzt üben</button></div>';
+    + '<div class="row"><button class="btn" data-start="' + (nextStep().id || "sf") + '">Jetzt üben</button><button class="btn ghost" data-view="zeiten">' + ic("cal") + 'Alle Zeiten auf einen Blick</button></div></div>';
 }
 
 function play() {
@@ -1553,6 +1765,9 @@ function play() {
     h += '<div class="kind">' + ic("pencil") + 'Schreib die deutsche Bedeutung</div><div class="sent vw">' + esc(q.en) + "</div>"
       + (done ? '<div class="sent vw ok">' + esc(q.w[2]) + "</div>" : "")
       + '<form class="row" id="tf"><input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Deutsch" aria-label="Deutsche Bedeutung" value="' + esc(R.given) + '"' + (done ? " disabled" : "") + '><button class="btn" type="submit"' + (done ? " disabled" : "") + ">Prüfen</button></form>";
+  } else if (q.t === "tl") {
+    h += '<div class="kind">' + ic("cal") + 'Welche Zeitleiste passt zum Satz?</div><div class="sent sm2">' + tlRich(q.s) + '</div><div class="opts tlo">'
+      + q.opts.map(o => '<button class="opt tlopt' + (done ? (o === q.a ? " ok" : o === fb.given ? " no" : " dim") : "") + '" data-ans="' + o + '"' + (done ? " disabled" : "") + ' aria-label="' + (done ? TENSES[o].name : "Bild") + '">' + (done ? '<span class="tln">' + TENSES[o].name + "</span>" : "") + tlSvg(TENSES[o].pic, true, !done) + "</button>").join("") + "</div>";
   } else if (q.t === "sf") {
     const g = done ? '<span class="gap ok">' + q.a + "</span>" : '<span class="gap">&nbsp;</span>';
     h += '<div class="kind">' + ic(QI[q.t]) + 'since oder for?</div><div class="sent">' + fill(q.s, g) + '</div><div class="opts two">'
@@ -1601,7 +1816,7 @@ function result() {
 
 function render() {
   app.className = "v-" + view;
-  app.innerHTML = view === "hub" ? hub() : view === "time" ? timeView() : view === "vocab" ? vocabView() : view === "gram" ? gramView() : view === "writing" ? writingView() : view === "reading" ? readingView() : view === "home" ? home() : view === "sheet" ? sheet() : view === "play" ? play() : result();
+  app.innerHTML = view === "hub" ? hub() : view === "time" ? timeView() : view === "vocab" ? vocabView() : view === "gram" ? gramView() : view === "writing" ? writingView() : view === "reading" ? readingView() : view === "home" ? home() : view === "sheet" ? sheet() : view === "zeiten" ? zeitenView() : view === "play" ? play() : result();
   if (view === "play") {
     const nx = document.getElementById("nx"), ti = document.getElementById("ti");
     if (nx) nx.focus(); else if (ti) ti.focus();
@@ -1616,8 +1831,9 @@ app.addEventListener("click", e => {
   if (d.paper) { markDone("writing"); return render(); }
   if (d.vgroup !== undefined) { const gi = +d.vgroup; R_group = null; const qs0 = (vgroup = gi, vselect(12)); vgroup = null; const m = MODES.find(x => x.id === "vok");
     R = {id:"vok", name:VGROUPS[gi].name, qs:qs0, n:qs0.filter(q => q.t !== "vin").length, i:0, first:0, streak:0, xp:0, log:[], deferred:false, fb:null}; prep(); view = "play"; window.scrollTo(0, 0); return render(); }
+  if (d.jump) { const el = document.getElementById(d.jump); if (el) { el.scrollIntoView({behavior:"smooth", block:"start"}); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); } return; }
   if (d.start) return start(d.start);
-  if (d.view) { resetAsk = false; if (d.view === "sheet" && !S.seen) { S.seen = true; save(); } view = d.view; R = ["home","gram","vocab","hub","writing","reading"].includes(d.view) ? null : R; window.scrollTo(0, 0); return render(); }
+  if (d.view) { resetAsk = false; if (d.view === "sheet" && !S.seen) { S.seen = true; save(); } view = d.view; R = ["home","gram","vocab","hub","writing","reading","zeiten"].includes(d.view) ? null : R; window.scrollTo(0, 0); return render(); }
   if (d.reset) {
     if (d.reset === "yes") { S = {xp:0, stars:{}, daily:{}, best:0}; save(); resetAsk = false; R = null; view = "hub"; window.scrollTo(0, 0); }
     else resetAsk = d.reset === "ask";
@@ -1626,6 +1842,7 @@ app.addEventListener("click", e => {
   if (d.next) return next();
   if (!R || R.fb) return;
   const q = R.qs[R.i];
+  if (d.ans !== undefined && q.t === "tl") { const ok = d.ans === q.a; answer(ok, TENSES[d.ans].name, TENSES[q.a].name + ": " + tlPlain(q.s), q.why); if (R.fb) R.fb.given = d.ans; return render(); }
   if (d.ans !== undefined && q.t === "rd") return answer(d.ans === q.a, d.ans, q.s + " " + q.a, q.why);
   if (d.ans !== undefined && q.t === "vmc") return answer(d.ans === q.a, d.ans, q.en + " = " + q.a, q.why);
   if (d.ans !== undefined) {
