@@ -1092,7 +1092,7 @@ function vocabView() {
   const list = vgroupsShown().map(g => '<tr class="vgh"><td colspan="3">' + esc(g.name) + "</td></tr>" + g.words.map(w => { const b = vbox(w); const cls = !b ? "n" : b >= VSURE ? "s" : "l";
     return '<tr><td><span class="vd ' + cls + '"></span></td><td class="ve">' + esc(w[1]) + (w[4] ? "<small>" + esc(w[4]) + "</small>" : "") + "</td><td>" + esc(w[2]) + "</td></tr>"; }).join("")).join("");
   return '<div class="side"><div class="bar-top"><button class="quit" data-view="home" aria-label="Zurück">' + ic("left") + '</button><h2 style="font-size:30px;font-weight:800">Vokabeltrainer</h2></div>'
-    + '<section class="hero"><div><span class="eyebrow">Vokabeln für die Arbeit am Montag</span><h2>' + head + "</h2><p>" + sub + '</p></div><div class="hbtns">' + btn + '<button class="btn ghostw" data-start="vctx">' + ic("input") + 'Wörter im Satz</button><button class="btn ghostw" data-start="vtest">' + ic("clip") + "Probetest</button></div></section>"
+    + '<section class="hero"><div><span class="eyebrow">Vokabeln für die Arbeit am Dienstag</span><h2>' + head + "</h2><p>" + sub + '</p></div><div class="hbtns">' + btn + '<button class="btn ghostw" data-start="vctx">' + ic("input") + 'Wörter im Satz</button><button class="btn ghostw" data-start="vtest">' + ic("clip") + "Probetest</button></div></section>"
     + chips
     + '<p class="foot">Sicher ist ein Wort, wenn du es an verschiedenen Tagen in beide Richtungen richtig geschrieben hast: Deutsch nach Englisch und Englisch nach Deutsch. Insgesamt: ' + all.sicher + " von " + all.all + " Wörtern sicher.</p></div>"
     + '<div class="main"><section class="theme"><div class="th"><div><span class="eyebrow">Lernpäckchen nach Themen</span><h2>' + st.sicher + " von " + st.all + ' Wörtern sicher</h2></div><div class="vleg"><span><span class="vd s"></span>sicher</span><span><span class="vd l"></span>im Lernen</span><span><span class="vd n"></span>neu</span></div></div>'
@@ -1285,7 +1285,7 @@ RD.rd2.qs = [
 ["At the end, Jake ...",["tells his readers what to do.","asks his readers a question.","says he will go shopping next year."],"Absatz 3: enjoy the food, enjoy your family and forget the shopping!"]];
 
 /* ---------- Tagesplan für die Arbeit ---------- */
-const EXAM = new Date(2026, 11, 7);
+const EXAM = new Date(2026, 11, 8);
 const AREA = {vocab:{name:"Vocabulary", icon:"cards", cls:"tb"}, gram:{name:"Grammar", icon:"fork", cls:"tv"}, writing:{name:"Writing", icon:"lines", cls:"tw2"}, reading:{name:"Reading", icon:"open", cls:"tg"}};
 function daysLeft() { const t = new Date(); t.setHours(0,0,0,0); return Math.round((EXAM - t) / 864e5); }
 function doneToday(a) { return ((S.pd || {})[dk(new Date())] || []).includes(a); }
@@ -1360,7 +1360,7 @@ const TENSES = {
   pres_perf: {name:"Present perfect", de:"Passiert, das Ergebnis zählt jetzt", pic:[{dot:170}, {arc:[178,NOW - 4]}, {lab:[170,"wann? egal",104]}],
     form:"have / has + 3. Form", neg:"haven't, hasn't + 3. Form",
     use:"Etwas ist passiert, der genaue Zeitpunkt ist egal. Wichtig ist, was jetzt gilt: schon, noch nie, wie oft, wie viel.",
-    ex:["I <b>have been</b> to Wyoming twice.", "Ben <b>has lost</b> his key. He can't get in."],
+    ex:["I <b>have visited</b> Wyoming twice.", "Ben <b>has lost</b> his key. He can't get in."],
     sig:"ever, never, already, just, yet, so far, twice", trap:"Mit yesterday, ago oder last week steht nie present perfect, dann nimmst du simple past.", test:true},
   ppc: {name:"Present perfect continuous", de:"Hat angefangen und läuft noch", pic:[{wave:[150,NOW + 30], fade:true}, {lab:[150,"since 8 am"]}, {brace:[150,NOW], bl:"for 3 hours"}],
     form:"have / has + been + Verb mit ing", neg:"haven't, hasn't been + Verb mit ing",
@@ -1376,7 +1376,7 @@ const TENSES = {
     form:"had + been + Verb mit ing", neg:"hadn't been + Verb mit ing",
     use:"Wie present perfect continuous, nur endet die Welle nicht bei jetzt, sondern bei einem Moment in der Vergangenheit.",
     ex:["We <b>had been driving</b> for hours when the car <i>broke down</i>.", "Her eyes were red. She <b>had been crying</b>."],
-    sig:"for, since, how long, when", trap:"Kommt im Workbook S. 34, Aufgabe 5 vor. In Test 2 ist es kein Schwerpunkt."},
+    sig:"for, since, how long, when", trap:"had been, nicht have been: Die Welle endet in der Vergangenheit. Steht im Workbook S. 34, ist aber kein Schwerpunkt der Arbeit."},
   will: {name:"will future", de:"Vermutung oder spontan", pic:[{hollow:470}, {lab:[470,"tomorrow?"]}],
     form:"will + Grundform", neg:"won't + Grundform",
     use:"Du vermutest etwas über die Zukunft oder entscheidest dich gerade spontan.",
@@ -1450,7 +1450,6 @@ const TLQ = [
   ["While I *was cooking*, the phone rang.", "pastp", ["sp","ppc"], "Kochen lief gerade, das Telefon unterbrach: past progressive und simple past."],
   ["The sun *rises* in the east.", "spr", ["pp","will"], "Ein Fakt, der immer gilt: simple present."],
   ["My hands are dirty because I *have been working* in the garden.", "ppc", ["pres_perf","pastp"], "Die Tätigkeit lief bis gerade eben, die Spuren siehst du jetzt."],
-  ["I *haven't seen* Mia since May.", "pres_perf", ["ppc","sp"], "Ergebnis bis jetzt: nicht gesehen. Verneint mit since steht hier present perfect simple."],
   ["We *are staying* at a ranch this week.", "pp", ["spr","goingto"], "Nur für diese Woche, es läuft gerade: present progressive."],
   ["She *had* never *seen* a bison before she went to Yellowstone.", "pastperf", ["pres_perf","sp"], "Vor der Reise, also vor einem Moment in der Vergangenheit: past perfect."]
 ];
@@ -1655,7 +1654,7 @@ function hub() {
 
 function timeView() {
   const secs = S.secs || {}, okc = S.ok || {}, t = new Date(); t.setHours(0,0,0,0);
-  const exam = Math.round((new Date(2026, 11, 7) - t) / 864e5), goal = exam >= 0 && exam <= 14 ? 15 : 10;
+  const exam = Math.round((new Date(2026, 11, 8) - t) / 864e5), goal = exam >= 0 && exam <= 14 ? 15 : 10;
   const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
   const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); const k = dk(d); days.push({d, k, min: Math.round((secs[k] || 0) / 60), n: S.daily[k] || 0, ok: okc[k]}); }
   const max = Math.max(goal, ...days.map(x => x.min));
@@ -1684,10 +1683,10 @@ function engNext() {
 }
 function home() {
   const t = new Date(); t.setHours(0,0,0,0);
-  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
+  const days = Math.round((new Date(2026, 11, 8) - t) / 864e5);
   const v = vstats(vtestPool()), got = PATH.concat("test").reduce((a, id) => a + (S.stars[id] || 0), 0), en = engNext();
   const card = (n, view, icon, cls, title, line, val, max, sub) => '<button class="tcard" data-view="' + view + '"><div class="tch"><span class="ti ' + cls + '">' + ic(icon) + '</span><span class="pn ' + cls + '">' + n + "</span></div><h3>" + title + "</h3><p>" + line + '</p><div class="bar2"><i style="width:' + Math.round(val / max * 100) + '%"></i></div><small>' + sub + "</small></button>";
-  return '<header class="top"><div><button class="back" data-view="hub">' + ic("left") + 'Start</button><h1>Englisch</h1><p>Test 2 am 7. Dezember' + (days > 0 ? ", noch " + days + (days === 1 ? " Tag" : " Tage") : "") + ". Vier Teile, wie auf der Checkliste.</p></div></header>"
+  return '<header class="top"><div><button class="back" data-view="hub">' + ic("left") + 'Start</button><h1>Englisch</h1><p>Test 2 am 8. Dezember' + (days > 0 ? ", noch " + days + (days === 1 ? " Tag" : " Tage") : "") + ". Vier Teile, wie auf der Checkliste.</p></div></header>"
     + '<section class="hero"><div><span class="eyebrow">Als Nächstes: ' + en.area + "</span><h2>" + en.name + "</h2><p>" + en.desc + '</p></div><button class="btn" ' + en.attr + ">" + en.btn + ic("right") + "</button></section>"
     + '<div class="tcards four">'
     + card(1, "writing", "lines", "tw2", "Writing", "Blogpost mit Meinung oder mit Erlebnissen.", starsOf(WPATH), WPATH.length * 3, starsOf(WPATH) + " von " + WPATH.length * 3 + " Sternen")
@@ -1698,7 +1697,7 @@ function home() {
 }
 function gramView() {
   const t = new Date(); t.setHours(0,0,0,0);
-  const days = Math.round((new Date(2026, 11, 7) - t) / 864e5);
+  const days = Math.round((new Date(2026, 11, 8) - t) / 864e5);
   const count = days > 1 ? '<div class="count">' + ic("cal") + '<b>' + days + '</b><span>Tage bis zur Arbeit</span></div>'
     : days === 1 ? '<div class="count"><b>1</b><span>Tag bis zur Arbeit</span></div>'
     : days === 0 ? '<div class="count"><b>Heute</b><span>ist die Arbeit</span></div>' : "";
@@ -1710,7 +1709,7 @@ function gramView() {
   const ex = id => { const m = MODES.find(m => m.id === id); return '<button class="ex" data-start="' + id + '">' + ti(MI[id], (S.stars[id] || 0) === 3, id === "test" ? "to" : PATH.includes(id) ? "tb" : "tq")
     + '<span class="et"><b>' + m.name + "</b><span>" + m.desc + '</span></span><span class="em">' + stars(S.stars[id]) + "<small>" + (sure(id) ? (sure(id)[0] === sure(id)[1] ? "alle " + sure(id)[1] + " sicher" : sure(id)[0] + " von " + sure(id)[1] + " sicher") : m.n + " Aufgaben") + "</small></span></button>"; };
   const step = (n, title, note) => '<div class="step"><span class="sn">' + n + "</span><div><h3>" + title + "</h3><p>" + note + "</p></div></div>";
-  return '<div class="side"><header class="top"><div><button class="back" data-view="home">' + ic("left") + 'Englisch</button><h1>Grammatiktrainer</h1><p>Vorbereitung auf die Klassenarbeit am 7. Dezember.</p></div>' + count + "</header>"
+  return '<div class="side"><header class="top"><div><button class="back" data-view="home">' + ic("left") + 'Englisch</button><h1>Grammatiktrainer</h1><p>Vorbereitung auf die Klassenarbeit am 8. Dezember.</p></div>' + count + "</header>"
     + '<section class="hero"><div><span class="eyebrow">Dein nächster Schritt</span><h2>' + ns.name + "</h2><p>" + ns.desc + '</p></div><button class="btn" ' + ns.attr + ">" + ns.btn + ic("right") + "</button></section>"
     + '<p class="foot">Grammatik in der Arbeit: nur present perfect continuous. Aus der Checkliste: TB S. 135, D9 und D10.</p>'
     + '<p class="foot">Dein Rang: <b>' + RANKS[ri][1] + "</b>, " + S.xp + " Punkte" + (nextR ? ". " + nextR[1] + " ab " + nextR[0] + " Punkten." : ".") + "</p></div><div class=\"main\">"
